@@ -1,0 +1,50 @@
+# Zombie Defense Idle
+
+An idle tower-defence game in a single HTML file. Hold a bunker against waves of zombies with your own gun and a squad you place beside the road, rebuild the base behind it, and see how far you get.
+
+**Play:** open `index.html` in a browser. It needs no server and no install, and it works on a phone. Your progress is saved in that browser.
+
+## What is where
+
+| Folder | What it holds |
+| --- | --- |
+| `index.html` | The finished game, built from `src` |
+| `src/game.html` | The game itself: page, styles and code, readable |
+| `src/assets/` | Every picture in the game |
+| `build.py` | Puts `src` together into `index.html` |
+| `studio/index.html` | Puppet Studio, the animation editor for the medic |
+| `tests/` | Browser checks: screens, gestures, saves, speed, balance |
+| `tools/` | How the art is made: a small 3D renderer, the soldier parts, the paintings they were cut from |
+| `docs/ART_GUIDE.md` | The style guide for new art |
+
+## Change something
+
+1. Edit `src/game.html`, or replace a picture in `src/assets` with one of the same name.
+2. Run `python3 build.py`.
+3. Open `index.html`.
+
+In the source, a picture is written as `@@name.webp@@`; the build swaps in the file with that name.
+
+## Check it
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+`tests/balance.js` lets a bot play for a while and prints how far it got: `node tests/balance.js index.html now 60 3` is three runs of an hour.
+
+## The art tools
+
+Only needed to redraw things. They want Python with `numpy`, `opencv-python` and `Pillow`, and a C compiler.
+
+```
+cd tools/renderer
+gcc -O3 -march=native -ffast-math -fwrapv -o render render.c -lm -lpthread
+mkdir -p final preview
+python3 bikes.py     # the patrol bike from 24 sides
+python3 wire2.py     # the three kinds of wire
+```
+
+`tools/soldiers/export.py` cuts the painted soldiers into a body, arms, hands and guns.

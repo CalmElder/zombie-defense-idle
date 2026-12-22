@@ -571,6 +571,17 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 .won-stats{ margin: 0; }
 .won-p{ margin: calc(4*var(--u)) 0; font-size: calc(12.5*var(--u)); line-height: 1.5; font-weight: 400; color: var(--won-text); font-family: var(--won-font); }
 .won-p b{ color: var(--amber); }
+.sv-btns{ display: flex; gap: calc(8*var(--u)); margin: calc(10*var(--u)) 0 calc(6*var(--u)); }
+.sv-btns .won-btn{ flex: 1; min-width: 0; height: calc(44*var(--u)); padding: 0 calc(6*var(--u)); }
+.won-btn:disabled{ border-color: var(--won-line); background: #16181c; color: var(--won-off); cursor: default; }
+.sv-now{ color: var(--amber-hi); font-weight: 700; }
+.sv-msg{ color: var(--amber); font-weight: 700; }
+.sv-msg:empty{ display: none; }
+.sv-msg.bad{ color: #ff9a8a; }
+#svTxt, .sv-out{ display: block; width: 100%; margin-top: calc(8*var(--u)); padding: calc(8*var(--u)); background: #07090b; color: var(--won-text); border: calc(1.5*var(--u)) solid var(--won-mute); border-radius: 0;
+  font-family: var(--won-mono); font-size: max(16px, calc(12*var(--u))); line-height: 1.35; word-break: break-all; resize: none; user-select: text; -webkit-user-select: text; }
+#svTxt:focus{ outline: none; border-color: var(--amber); }
+.sv-out{ position: absolute !important; left: 0; top: 0; opacity: 0; pointer-events: none; }
 .won .vol input{ accent-color: var(--amber); width: calc(140*var(--u)); }
 .won .vol output{ color: var(--won-text2); font-family: var(--won-mono); }
 .won-actions{ display: flex; justify-content: flex-end; gap: calc(8*var(--u)); }
@@ -821,12 +832,13 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
     <ul class="won-list" id="menuList">
       <li><button class="won-item" data-key="r" id="miResume"><span><u>R</u>esume game</span></button></li>
       <li><button class="won-item" data-key="n" id="miNew"><span><u>N</u>ew game</span></button></li>
+      <li><button class="won-item" data-key="l" id="miSave"><span>Save and <u>l</u>oad</span></button></li>
       <li><button class="won-item" data-key="f" id="miManual"><span><u>F</u>ield manual</span></button></li>
       <li><button class="won-item" data-key="c" id="miCfg"><span><u>C</u>onfiguration</span></button></li>
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 4.3 (IDLE)</span><span>BUILD: DEC 22 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 4.4 (IDLE)</span><span>BUILD: DEC 22 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -855,6 +867,31 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
     <div class="won-actions"><button class="won-btn" data-done>Done</button></div>
   </section>
 
+  <section class="won won-page" id="pgSave" aria-labelledby="pgSaveH">
+    <div class="scan"></div>
+    <header><h2 class="won-h" id="pgSaveH">Save and load</h2><div class="won-subtitle">Take your game with you</div></header>
+    <div class="won-body">
+      <div class="won-group"><h3>Save</h3>
+        <p class="won-p sv-now" id="svNow"></p>
+        <p class="won-p">The game saves itself, but only in this browser. To play on another phone or computer, or to keep a spare, copy your save code or save it as a file.</p>
+        <div class="sv-btns"><button class="won-btn primary" id="svCopy">Copy code</button><button class="won-btn" id="svFile">Save file</button></div>
+        <p class="won-p sv-msg" id="svMsg" role="status"></p>
+      </div>
+      <div class="won-group"><h3>Load</h3>
+        <label class="won-p" for="svTxt">Paste a save code here, or open a saved file.</label>
+        <textarea id="svTxt" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="ZDSAVE1-..."></textarea>
+        <div class="sv-btns"><button class="won-btn" id="svLoad" disabled>Load code</button><button class="won-btn" id="svOpen">Open file</button></div>
+        <input type="file" id="svPick" accept=".txt,text/plain" hidden>
+        <p class="won-p sv-msg" id="svLMsg" role="status"></p>
+      </div>
+      <div class="won-group" id="svBakG" hidden><h3>Undo</h3>
+        <p class="won-p" id="svBakTxt"></p>
+        <div class="sv-btns"><button class="won-btn" id="svBack">Bring it back</button></div>
+      </div>
+    </div>
+    <div class="won-actions"><button class="won-btn" data-done>Done</button></div>
+  </section>
+
   <section class="won won-page" id="pgRec" aria-labelledby="pgRecH">
     <div class="scan"></div>
     <header><h2 class="won-h" id="pgRecH">Service record</h2><div class="won-subtitle">Saved in this browser</div></header>
@@ -876,6 +913,9 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
         <p class="won-p">Gunners join at wave <b>5</b>, Medics at <b>9</b>, Grenadiers at <b>11</b>, Snipers at <b>13</b>, Flamethrowers at <b>16</b>, Tanks at <b>19</b> and Cryo Troopers at <b>24</b>.</p>
         <p class="won-p">A Medic's aura is small: pack soldiers around her and they all fire faster. Flamethrowers want the road's edge. Cryo Troopers slow what they hit.</p>
         <p class="won-p">Soldiers lower their weapons when it's quiet, raise them when a zombie comes near, and fire once their aim catches up.</p>
+      </div>
+      <div class="won-group"><h3>Your save</h3>
+        <p class="won-p">The game saves itself in this browser. Clearing the browser's data clears it too. <b>Save and load</b> in the main menu gives you a code or a file with the whole game in it: keep it as a spare, or load it on another phone or computer.</p>
       </div>
       <div class="won-group"><h3>Your gun</h3>
         <p class="won-p">You start with a pistol: click a zombie to shoot it. Your kills pay coins and <b>gun XP</b> (the squad's kills pay a quarter of it). Every gun level makes it hit harder and gives a skill point to spend in the <b>Arsenal</b> (tap GUN or the bunker).</p>
@@ -2759,12 +2799,15 @@ const Store = {
   load(){
     let d = null;
     try { const s = localStorage.getItem(this.key); if (s) d = JSON.parse(s); } catch (e) { d = null; }
+    this.adopt(d);
+    return !!d;
+  },
+  adopt(d){
     this.data = Object.assign(this.fresh(), d && typeof d === 'object' ? d : {});
     if (d && typeof d === 'object' && d.cv !== 2) this.data.cv = 1;      // cards on the old 10/25-level scale
     // saves from before the gun had levels: start it at a level that matches the run
     if (d && typeof d === 'object' && !d.arm && (+d.wave || 1) > 2){ const L = Math.max(1, Math.floor(+d.wave || 1) - 4); this.data.arm = { xp: 0, lvl: L, pts: L - 1, nodes: {}, wpn: null }; }
     this.normalize();
-    return !!d;
   },
   normalize(){
     const d = this.data, num = (v, f) => Number.isFinite(+v) ? +v : f;
@@ -2777,7 +2820,7 @@ const Store = {
     d.parts = partsNorm(d.parts);
     d.budmo = budNorm(d.budmo);
     d.runBest = Math.max(d.wave, num(d.runBest, 1)); d.best = Math.max(d.runBest, num(d.best, 1));
-    d.medals = Math.max(0, Math.floor(num(d.medals, 0)));
+    d.medals = Math.max(0, Math.floor(num(d.medals, 0))); d.tours = Math.max(0, Math.floor(num(d.tours, 0))); d.rate = Math.max(0, num(d.rate, 0));
     if (!Array.isArray(d.towers)) d.towers = [];
     // saves from the fixed-post version: move each soldier to the free cell nearest its old post
     if (!(d.v >= 2)){
@@ -2840,7 +2883,7 @@ const Store = {
     Settings = d.set = st;
   },
   hold: false,   // true until a never-saved player starts a game
-  save(){ if (!this.data || this.hold) return; this.data.lastSeen = Date.now(); try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} }
+  save(){ if (!this.data || this.hold) return; this.data.lastSeen = Date.now() - Menu.away * 1000; try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} }
 };
 
 /* ============================================================
@@ -4687,6 +4730,7 @@ const Menu = {
     $('miResume').addEventListener('click', () => Menu.resume());
     $('miNew').addEventListener('click', () => Menu.newGame());
     $('miManual').addEventListener('click', () => Menu.showPage('pgMan'));
+    SaveKit.init();
     $('miCfg').addEventListener('click', () => { UI.applySettings(); Menu.showPage('pgCfg'); });
     $('miRec').addEventListener('click', () => { Menu.fillRecord(); Menu.showPage('pgRec'); });
     $('miQuit').addEventListener('click', () => Menu.dialog('Close this tab to quit. Your squad keeps earning while you are away, for up to 12 hours.'));
@@ -4711,10 +4755,13 @@ const Menu = {
     UI.closeSheet(); UI.hideTip(); G.strike.aiming = false;
     if (YV.on) UI.setBase(false);
     if (UI.screen) UI.closeScreen();
-    $('miResume').disabled = !Menu.canResume();
-    $('menuSub').textContent = Menu.canResume() ? `${stageOf(S.wave) > 1 ? 'Stage ' + toRoman(stageOf(S.wave)) + ' · ' : ''}Wave ${S.wave} · ${ZONE_NAMES[themeFor(S.wave)]}` : 'Idle base defense';
+    Menu.sync();
     $('menu').classList.add('open');
     setTimeout(() => { const f = Menu.items()[0]; if (f && Menu.open && !Menu.page && !Menu.dlg) f.focus({ preventScroll: true }); }, 30);
+  },
+  sync(){
+    $('miResume').disabled = !Menu.canResume();
+    $('menuSub').textContent = Menu.canResume() ? `${stageOf(S.wave) > 1 ? 'Stage ' + toRoman(stageOf(S.wave)) + ' · ' : ''}Wave ${S.wave} · ${ZONE_NAMES[themeFor(S.wave)]}` : 'Idle base defense';
   },
   hide(){ Menu.open = false; $('menu').classList.remove('open'); document.activeElement && document.activeElement.blur(); },
   play(){
@@ -4789,7 +4836,7 @@ const Menu = {
   key(e){
     if (!Menu.open && !Menu.page && !Menu.dlg) return;
     const k = e.key.toLowerCase();
-    if (e.target.tagName === 'INPUT' && k !== 'escape') return;
+    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && k !== 'escape') return;
     e.stopImmediatePropagation();
     if (e.repeat && k.length === 1) return;
     if (Menu.dlg){ if (k === 'escape'){ e.preventDefault(); Menu.closeDialog(false); } return; }
@@ -4804,6 +4851,137 @@ const Menu = {
     }
     const b = document.querySelector(`#menuList .won-item[data-key="${k}"]`);
     if (b && !b.disabled){ e.preventDefault(); b.click(); }
+  }
+};
+
+/* ============================================================
+   MOVING A SAVE. The game saves itself in one browser. This turns that save into a code to
+   copy, or a small text file, and reads either one back on another phone or computer.
+   The code is ZDSAVE1-<check>-<base64>-END, so a cut-off or damaged copy is noticed before
+   it can touch the game. The game a load replaces is kept, so a load can be taken back.
+   ============================================================ */
+const SaveKit = {
+  bak: 'zd.idle.bak', pick: null, dl: null,
+
+  hash(u8){ let h = 2166136261; for (const b of u8) h = Math.imul(h ^ b, 16777619); return (h >>> 0).toString(16).padStart(8, '0'); },
+  // the save as it stands now; in the debug sandbox that is the one put aside
+  now(){ const d = JSON.parse(DBG.on ? DBG.snap : JSON.stringify(S)); d.lastSeen = Date.now() - Menu.away * 1000; return d; },
+  pack(d){
+    const u8 = new TextEncoder().encode(JSON.stringify(d)); let s = '';
+    for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192));
+    return `ZDSAVE1-${SaveKit.hash(u8)}-${btoa(s)}-END`;
+  },
+  // finds the code in any text, also when a chat or mail app has broken it over several lines
+  read(txt){
+    const t = String(txt || '').replace(/[\s\u200b-\u200d\u2060\ufeff]+/g, ''), i = t.lastIndexOf('ZDSAVE1-');
+    if (!t) return { err: 'empty' };
+    if (i < 0) return { err: 'That is not a save code. It should start with ZDSAVE1.' };
+    const m = /^ZDSAVE1-([0-9a-f]{8})-([A-Za-z0-9+/=]+)-END/.exec(t.slice(i));
+    if (!m) return { err: 'Part of the code is missing. Copy all of it, from ZDSAVE1 to END.' };
+    const bad = { err: 'This code is damaged, so nothing was loaded. Try copying it again.' };
+    try {
+      const u8 = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+      if (SaveKit.hash(u8) !== m[1]) return bad;
+      const d = SaveKit.clean(JSON.parse(new TextDecoder().decode(u8)));
+      return d && !Array.isArray(d) && +d.wave >= 1 && Array.isArray(d.towers) ? { d } : bad;
+    } catch (e) { return bad; }
+  },
+  // a save holds numbers, switches and short names, nothing else gets in
+  clean(v, deep = 0){
+    if (v === null || typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v;
+    if (typeof v === 'string'){ if (/^[\w .:+-]{0,64}$/.test(v)) return v; throw 0; }
+    if (deep > 12 || typeof v !== 'object') throw 0;
+    if (Array.isArray(v)) return v.map(x => SaveKit.clean(x, deep + 1));
+    const o = {}; for (const k of Object.keys(v)){ if (k === '__proto__' || !/^[\w .:,+-]{1,64}$/.test(k)) throw 0; o[k] = SaveKit.clean(v[k], deep + 1); }
+    return o;
+  },
+  line(d){ const w = Math.max(1, Math.floor(+d.wave) || 1), b = Math.max(w, Math.floor(+d.best) || 1), m = Math.floor(+d.medals) || 0; return `wave ${w}, best wave ${b}, ${fmt(m)} medal${m === 1 ? '' : 's'}`; },
+  when(d){ const t = new Date(+d.lastSeen); return +d.lastSeen > 0 && !isNaN(t) ? t.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; },
+
+  // put a save in place of the running game and go back to the title screen, as if the game had just been opened
+  put(d){
+    if (DBG.on) dbgExit();
+    if (Menu.canResume()) try { localStorage.setItem(SaveKit.bak, JSON.stringify(SaveKit.now())); } catch (e) {}
+    const away = Math.max(0, (Date.now() - (+d.lastSeen || Date.now())) / 1000);
+    Store.adopt(d);
+    if (!S.daily || S.daily.day !== dayKey()) newOrders();
+    TW = []; MG.t = 0; mgStop();
+    G.theme = themeFor(S.wave); setTheme(G.theme); resetRuntime();
+    for (const k in IMG_CACHE) if (/^(c_|i_)/.test(k)) delete IMG_CACHE[k];
+    UI.shown = {}; UI.applySettings(); applyGrit(); UI.syncBuy(); UI.syncMode(); UI.syncRush(); UI.setSpeed(S.speed);
+    Menu.started = false; Menu.had = true; Menu.away = away;
+    Store.hold = false; Store.save();
+  },
+  ask(d, title){
+    const t = SaveKit.when(d);
+    Menu.dialog(`Load this game? It is at ${SaveKit.line(d)}${t ? ', saved ' + t : ''}.` + (Menu.canResume() ? ` It takes the place of the game here, which is at wave ${SaveKit.now().wave}.` : ''), ok => {
+      if (!ok) return;
+      SaveKit.put(d); $('svTxt').value = '';
+      Menu.closePage(); Menu.sync(); $('miResume').focus({ preventScroll: true });
+      Menu.dialog('Game loaded. Tap Resume game to carry on.', null, title || 'Save loaded'); SFX.play('hudon');
+    }, title || 'Load game');
+  },
+
+  /* ---------- the page ---------- */
+  open(){
+    const has = Menu.canResume(); let b = null;
+    try { b = JSON.parse(localStorage.getItem(SaveKit.bak)); } catch (e) {}
+    $('svNow').textContent = has ? `Your game is at ${SaveKit.line(SaveKit.now())}.` : 'There is no game to save here yet.';
+    $('svCopy').disabled = $('svFile').disabled = !has;
+    $('svBakG').hidden = !(b && b.towers); if (b && b.towers) $('svBakTxt').textContent = `The game that was here before your last load: ${SaveKit.line(b)}.`;
+    SaveKit.say('svMsg', ''); $('svTxt').value = ''; SaveKit.look();
+    Menu.showPage('pgSave');
+  },
+  say(id, txt, bad){ const e = $(id); e.textContent = txt; e.classList.toggle('bad', !!bad); },
+  look(){
+    const r = SaveKit.read($('svTxt').value), none = r.err === 'empty';
+    $('svLoad').disabled = !r.d;
+    SaveKit.say('svLMsg', none ? '' : r.err || `Found a game at ${SaveKit.line(r.d)}.`, !!r.err);
+    return r.d;
+  },
+  async copy(){
+    const code = SaveKit.pack(SaveKit.now()); let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {
+      const t = document.createElement('textarea'); t.value = code; t.readOnly = true; t.className = 'sv-out'; $('pgSave').appendChild(t);
+      t.select(); t.setSelectionRange(0, code.length); try { ok = document.execCommand('copy'); } catch (e2) {} t.remove();
+    }
+    if (ok){ SFX.play('pick'); SaveKit.say('svMsg', 'Copied. Paste it on the other phone or computer, or into a note to keep it.'); return; }
+    $('svTxt').value = code; SaveKit.look(); $('svTxt').focus(); $('svTxt').select();
+    SaveKit.say('svMsg', 'This app did not allow copying. The code is in the box below: select all of it and copy.', true);
+  },
+  async file(){
+    const d = SaveKit.now(), name = `zombie defense wave ${d.wave} ${dayKey()}.txt`, txt = `Zombie Defense Idle, ${SaveKit.line(d)}, saved ${SaveKit.when(d)}\nTo load it: main menu, Save and load, Open file.\n\n${SaveKit.pack(d)}\n`;
+    if (window.claude && window.claude.use){
+      try { await SaveKit.dl.save({ filename: name, data: txt }); SFX.play('pick'); SaveKit.say('svMsg', 'File saved.'); }
+      catch (e) { if (!e || e.code !== 'declined') SaveKit.say('svMsg', 'This app cannot save files. Use Copy code instead.', true); }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    SFX.play('pick'); SaveKit.say('svMsg', 'Saved to your downloads.');
+  },
+  async took(f){
+    if (!f) return;
+    let r = { err: 'That file could not be read.' };
+    try { if (f.size < 4e6) r = SaveKit.read(await f.text()); } catch (e) {}
+    if (r.d){ SaveKit.say('svLMsg', ''); SaveKit.ask(r.d); }
+    else { SFX.play('denied'); SaveKit.say('svLMsg', r.err === 'empty' ? 'That file is empty.' : r.err.replace('That is not a save code. It should start with ZDSAVE1.', 'There is no saved game in that file.'), true); }
+  },
+  init(){
+    $('miSave').addEventListener('click', () => SaveKit.open());
+    $('svCopy').addEventListener('click', () => SaveKit.copy());
+    $('svFile').addEventListener('click', () => SaveKit.file());
+    $('svTxt').addEventListener('input', () => SaveKit.look());
+    $('svLoad').addEventListener('click', () => { const d = SaveKit.look(); if (d) SaveKit.ask(d); });
+    $('svOpen').addEventListener('click', () => $('svPick').click());
+    $('svPick').addEventListener('change', () => { const f = $('svPick').files[0]; $('svPick').value = ''; SaveKit.took(f); });
+    $('svBack').addEventListener('click', () => { try { const b = JSON.parse(localStorage.getItem(SaveKit.bak)); if (b) SaveKit.ask(b, 'Bring it back'); } catch (e) {} });
+    // inside Claude a page may only save files through the app; without that, the code still works
+    if (window.claude && window.claude.use){
+      $('svFile').hidden = true;
+      window.claude.use('downloads').then(d => { SaveKit.dl = d; $('svFile').hidden = !d; }, () => {});
+    }
   }
 };
 
@@ -7056,7 +7234,7 @@ const UI = {
     cv.addEventListener('lostpointercapture', stopFire);
 
     window.addEventListener('keydown', e => {
-      if (e.repeat || e.target.tagName === 'INPUT') return;
+      if (e.repeat || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
       const k = e.key.toLowerCase();
       if (k === 'escape'){ if (G.strike.aiming) G.strike.aiming = false; else if (UI.build) UI.exitBuild(); else if (UI.screen) UI.closeScreen(); else if (UI.sheetKind) UI.closeSheet(); else if (YV.on) UI.setBase(false, true); else if (!$('modal').classList.contains('open')) Menu.show(); }
       if (UI.screen) return;

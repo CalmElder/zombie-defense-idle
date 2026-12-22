@@ -2,7 +2,7 @@
 
 An idle tower-defence game in a single HTML file. Hold a bunker against waves of zombies with your own gun and a squad you place beside the road, rebuild the base behind it, and see how far you get.
 
-**Play:** https://calmelder.github.io/zombie-defense-idle/, or open `index.html` in a browser. It needs no server and no install, and it works on a phone. Your progress is saved in that browser.
+**Play:** https://calmelder.github.io/zombie-defense-idle/, or open `index.html` in a browser. It needs no server and no install, and it works on a phone. Your progress is saved in that browser; **Save and load** in the main menu gives you a code or a file to carry it to another one.
 
 ## What is where
 
@@ -14,7 +14,7 @@ An idle tower-defence game in a single HTML file. Hold a bunker against waves of
 | `icons/`, `manifest.webmanifest` | The app icon, for adding the game to a phone's home screen |
 | `build.py` | Puts `src` together into `index.html` |
 | `studio/index.html` | Puppet Studio, the animation editor for the medic |
-| `tests/` | Browser checks: screens, gestures, saves, speed, balance |
+| `tests/` | Browser checks: screens, gestures, saves, moving a save, speed, balance |
 | `tools/` | How the art is made: a small 3D renderer, the soldier parts, the paintings they were cut from |
 | `docs/ART_GUIDE.md` | The style guide for new art |
 

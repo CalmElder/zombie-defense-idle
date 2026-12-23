@@ -661,6 +661,8 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 .wave .lbl b{ font-size: calc(12.5*var(--u)); letter-spacing: calc(.8*var(--u)); }
 .wave{ padding-left: calc(8*var(--u)); padding-right: calc(7*var(--u)); gap: calc(4*var(--u)); }
 .wave .cnt{ font-size: calc(10.5*var(--u)); letter-spacing: -.02em; }
+.wave .cnt:not(.long){ align-self: flex-start; margin-top: calc(7*var(--u)); line-height: 1; }
+.wave .lbl small{ margin-right: calc(-27*var(--u)); }
 .wave .cnt.long{ position: absolute; right: calc(6*var(--u)); bottom: calc(5*var(--u)); font-size: calc(9*var(--u)); background: var(--won-bg); padding-left: calc(4*var(--u)); }
 @media (prefers-reduced-motion: reduce){ .yt:active, .won-btn:active, .nav:active{ transform: none; } .yt, .yt:active{ transform: translateX(-50%); } .won-dlg{ transform: none; } }
 
@@ -838,7 +840,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 4.4 (IDLE)</span><span>BUILD: DEC 22 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 4.5 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -2256,6 +2258,7 @@ const THEMES = ['jungle', 'desert', 'snow', 'night', 'city', 'grave', 'swamp'];
 const ZONE_NAMES = { jungle: 'Jungle Outpost', desert: 'Desert Checkpoint', snow: 'Frozen Village', night: 'Harbor at Night', city: 'Ruined City',
   grave: 'Old Graveyard', swamp: 'Black Water Bayou' };
 const DARK_THEMES = ['night', 'grave'];     // drawn with the night lighting pass
+const ZONE_SHORT = { jungle: 'Jungle', desert: 'Desert', snow: 'Village', night: 'Harbor', city: 'City', grave: 'Graveyard', swamp: 'Bayou' };     // beside a stage number, where room is short
 const zoneOf = w => Math.floor((w - 1) / 10) + 1;
 const themeFor = w => THEMES[(zoneOf(w) - 1) % THEMES.length];
 
@@ -5414,7 +5417,7 @@ function buildStatic(th){
   if (!base) drawBase();
   if (DARK_THEMES.includes(th)) for (const [x, y] of LAMPS) paintLamp(c, x, y);
   paintWalls(c, th, 0, W, 1);
-  gradeStatic(c, 0, W);
+  gradeStatic(c, 0, W, th);
   c.fillStyle = '#12150f'; c.fillRect(0, BOTW.y + BOTW.h, W, H - BOTW.y - BOTW.h);
   staticTheme = th; staticLayout = LAYOUT; staticTier = bunkerTier(); staticCycle = themeCycle(G.wave);
   yardKey = ''; shrink(staticCv, staticLo, K / SK);
@@ -5428,8 +5431,8 @@ function shrink(from, to, k){
 const CYCLES = [['', null], ['Dusk', 'rgba(255,206,164,.42)', 'rgba(70,40,90,.10)'], ['Ash', 'rgba(196,196,204,.55)', 'rgba(40,40,44,.14)'], ['Dawn', 'rgba(255,206,190,.4)', 'rgba(255,190,150,.08)'], ['Red sky', 'rgba(255,150,120,.4)', 'rgba(90,10,10,.12)']];
 const themeCycle = w => { const n = Math.floor((zoneOf(w) - 1) / THEMES.length); return n < 1 ? 0 : 1 + (n - 1) % (CYCLES.length - 1); };
 const zoneName = (w = G.wave) => { const c = CYCLES[themeCycle(w)][0]; return ZONE_NAMES[themeFor(w)] + (c ? ' · ' + c : ''); };
-function gradeStatic(c, x, w){
-  const g = CYCLES[themeCycle(G.wave)]; if (!g[1] || DARK_THEMES.includes(staticTheme || G.theme)) return;      // a night map is dark enough
+function gradeStatic(c, x, w, th){
+  const g = CYCLES[themeCycle(G.wave)]; if (!g[1] || DARK_THEMES.includes(th)) return;      // a night map is dark enough
   c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = g[1]; c.fillRect(x, 112, w, BOTW.y + BOTW.h - 112);
   c.globalCompositeOperation = 'source-over'; c.fillStyle = g[2]; c.fillRect(x, 112, w, BOTW.y + BOTW.h - 112); c.restore();
 }
@@ -5593,7 +5596,7 @@ const isFocus = t => CAM.z > 1.15 && G.sel && G.sel.t === t;
 function camTarget(){
   const t = G.sel && G.sel.t;
   if (UI.sheetKind === 'bld' && G.sel && G.sel.b && YV.on){
-    const P = YARD_POS[G.sel.b], z = REDUCED ? 1.35 : 1.62, ax = W / 2, ay = (80 + (UI.sheetTop || 420)) / 2 + 6;
+    const P = YARD_POS[G.sel.b], z = REDUCED ? 1.35 : P.z || 1.62, ax = W / 2, ay = (80 + (UI.sheetTop || 420)) / 2 + 6;
     return { fx: clamp(P.cx + PAN, ax / z - 34, W - (W - ax) / z + 70), fy: clamp(P.cy, ay / z, H - (H - ay) / z), ax, ay, z };
   }
   if (t && UI.sheetKind === 'tower' && isLive(t)){
@@ -5706,6 +5709,7 @@ function render(){
   drawPops();
   if (YV.x){ ctx.save(); ctx.translate(-YV.x, 0); drawWeather(); ctx.restore(); } else drawWeather();
   if (DARK_THEMES.includes(G.theme)) drawNight();
+  else if (emOn()){ const b = spotStep(); if (b){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawSpotBeam(b); ctx.restore(); } }
   if (VIEW.l < 0) drawYardLights();
   drawLights();
   if (YV.x){ ctx.save(); ctx.translate(-YV.x, 0); drawEmission(); ctx.restore(); } else drawEmission();
@@ -5729,16 +5733,21 @@ function render(){
    off-duty half sits round the fire, and cables show which buildings help each other.
    The still parts are painted once into yardCv and only again when something changes.
    ============================================================ */
+/* Sizes. A soldier in the base stands 22 units tall, so a metre is about 12.6. The paintings are scaled by
+   what is in them: garage door 2.8 m, bunker door just over a man, tower railing chest high, and the bike as
+   long as the one that drives out on patrol. The watchtower stands beside the bunker, where its light is needed. */
 const YARD_POS = {
   // x, y: where the front of the building meets the ground; s: width; cx, cy: what the camera looks at
-  tower:    { x: -246, y: 264, s: 138, cx: -236, cy: 224, hw: 58, up: 88 },
-  workshop: { x: -98,  y: 282, s: 160, cx: -84,  cy: 242, hw: 74, up: 88 },
-  shelter:  { x: -234, y: 446, s: 138, cx: -226, cy: 412, hw: 64, up: 72 },
-  bike:     { x: -78,  y: 446, s: 90, cx: -73,  cy: 428, hw: 42, up: 42 },
+  tower:    { x: -64,  y: 272, s: 126, cx: -64, cy: 236, hw: 54, up: 80 },
+  workshop: { x: -234, y: 272, s: 120, cx: -230, cy: 242, hw: 54, up: 66 },
+  shelter:  { x: -236, y: 446, s: 120, cx: -230, cy: 416, hw: 56, up: 64 },
+  bike:     { x: -76,  y: 440, s: 47, cx: -76,  cy: 428, hw: 30, up: 30, z: 2 },
   range:    { x: -244, y: 556, s: 1.06, cx: -238, cy: 538, hw: 46, up: 36 },
   fire:     { x: -150, y: 356, s: 1,   cx: -150, cy: 346, hw: 26, up: 24 },
   bunker:   { x: 53,   y: 408, s: 1,   cx: 42,   cy: 360, hw: 46, up: 96 }
 };
+// a spot on a building's picture, given in shares of its width, so lights and smoke move and shrink with it
+const yOn = (id, dx, dy) => { const P = YARD_POS[id]; return [P.x + dx * P.s, P.y + dy * P.s]; };
 const YARD_ART = ['fuel', 'range', 'gener', 'fire', 'gate', 'pole', 'hedge', ...[0, 1, 2].flatMap(i => ['scrap' + i, 'plates' + i, 'boxes' + i]),
   ...['workshop', 'tower', 'shelter', 'bike'].flatMap(b => [0, 1, 2, 3].map(i => 'cut_' + b + '_' + i))];
 let yardCv = null, yctx = null, YSK = 1;
@@ -5747,7 +5756,7 @@ const yardState = () => { const Y = S.yard; return [staticTheme, staticTier, the
   stockTier(Y.scrap, 60, 400), stockTier(Y.plates, 8, 40), stockTier(Y.fast, 10, 50), Y.veh.fuel > 0 && bldLvl('bike') >= 1 ? 1 : 0, trainOpen() ? 1 : 0, YSK].join('|'); };
 const bikeHome = () => !S.yard.veh.mis && !G.bike;
 // trodden paths between the doors, wearing thin toward each end; the one to the bunker runs on under the front map
-const YARD_PATHS = [[-150, 372, -60, 402, 20, 388, 7], [-156, 360, -140, 312, -88, 288, 6.5], [-162, 362, -206, 330, -236, 268, 6], [-164, 372, -190, 420, -218, 450, 6.5], [-140, 374, -108, 420, -84, 450, 6], [-214, 452, -196, 500, -226, 536, 5]];
+const YARD_PATHS = [[-150, 372, -60, 402, 20, 388, 7], [-144, 360, -118, 318, -74, 282, 6.5], [-160, 360, -186, 316, -212, 280, 6.5], [-164, 372, -190, 420, -220, 450, 6.5], [-140, 374, -108, 420, -82, 444, 5], [-214, 452, -196, 500, -226, 536, 5]];
 function paintYardPaths(c, th){
   const tx = tile(c, 'road' + T_IDX(th)), F = YARD_POS.fire;
   c.save(); c.globalAlpha = .82;
@@ -5779,14 +5788,14 @@ function buildYardCv(){
     add(P.y, () => put(c, n, P.x, P.y, P.s));
   }
   const sc = stockTier(Y.scrap, 60, 400), pl = stockTier(Y.plates, 8, 40), bx = stockTier(Y.fast, 10, 50);
-  if (sc >= 0) add(352, () => put(c, 'scrap' + sc, -28, 352, .8));
-  if (pl >= 0) add(350, () => put(c, 'plates' + pl, -64, 350, .84));
-  if (bx >= 0) add(347, () => put(c, 'boxes' + bx, -94, 347, .8));
+  if (sc >= 0) add(346, () => put(c, 'scrap' + sc, -214, 346, .72));
+  if (pl >= 0) add(344, () => put(c, 'plates' + pl, -248, 344, .78));
+  if (bx >= 0) add(341, () => put(c, 'boxes' + bx, -280, 341, .74));
   add(352, () => put(c, 'fire', hub.x, hub.y, 1.02));
   if (trainOpen()) add(YARD_POS.range.y, () => put(c, 'range', YARD_POS.range.x, YARD_POS.range.y - 8, YARD_POS.range.s));
-  if (Y.veh.fuel > 0 && lv('bike') >= 1) add(470, () => put(c, 'fuel', -30, 458, .8));
-  add(330, () => put(c, 'gener', -204, 330, .9));
-  add(214, () => put(c, 'pole', -184, 214, 1.05)); add(400, () => put(c, 'pole', -168, 424, 1.05));
+  if (Y.veh.fuel > 0 && lv('bike') >= 1) add(462, () => put(c, 'fuel', -34, 446, .7));
+  add(276, () => put(c, 'gener', -140, 276, .8));
+  add(226, () => put(c, 'pole', -166, 226, 1.05)); add(400, () => put(c, 'pole', -168, 424, 1.05));
   // what the zone brings along: a few of its own trees, wrecks and stones along the edges
   const E = { jungle: [['fern', -318, 330, .8], ['house1', -52, 566, .8], ['stump', -322, 402, .8]], desert: [['crate', -48, 556, .9], ['rock', -316, 320, .9], ['post', -110, 572, .7]],
     snow: [['pine', -316, 372, .95], ['pine', -40, 566, 1], ['pine', -128, 574, .85], ['stump_s', -310, 482, .8]], night: [['contB', -70, 566, .86], ['barrels', -146, 566, .9], ['tyre', -314, 350, .8]],
@@ -5796,7 +5805,7 @@ function buildYardCv(){
   L.sort((a, b) => a[0] - b[0]); for (const [, fn] of L) fn();
   for (const id of BLD_IDS) if (Y.bld[id].t > 0) paintScaffold(c, YARD_POS[id]);
   paintWalls(c, th, -YARD_W, 2, 1);
-  gradeStatic(c, -YARD_W, YARD_W + 2);
+  gradeStatic(c, -YARD_W, YARD_W + 2, th);
   c.fillStyle = '#12150f'; c.fillRect(-YARD_W, BOTW.y + BOTW.h, YARD_W, H);
   shrink(yardCv, yardLo, K / YSK);
 }
@@ -5836,7 +5845,7 @@ const LINK = Object.fromEntries(LINKS.map(l => [l.id, l]));
 const linkOn = id => { const l = LINK[id]; if (!S || !S.yard) return false; for (const b in l.need) if (bldLvl(b) < l.need[b]) return false; return !l.tech || (S.parts && S.parts.tech.lvl >= l.tech) || false; };
 const linkNeed = l => Object.entries(l.need).filter(([b, n]) => bldLvl(b) < n).map(([b, n]) => `${BLD[b].name} ${toRoman(n)}`).concat(l.tech && !(S.parts && S.parts.tech.lvl >= l.tech) ? ['Technician ' + l.tech] : []).join(' + ');
 // cables run from building to pole to pole; a stretch is lit while any link that uses it works
-const NODE = { workshop: [-160, 226], tower: [-206, 206], p1: [-186, 171], p2: [-170, 381], shelter: [-196, 414], bike: [-108, 414], range: [-214, 528], bunker: [22, 348] };
+const NODE = { workshop: yOn('workshop', .4, -.37), tower: yOn('tower', -.17, -.44), p1: [-168, 183], p2: [-170, 381], shelter: yOn('shelter', .3, -.2), bike: yOn('bike', -.3, -.3), range: [-214, 528], bunker: [22, 348] };
 const WIRES = [['workshop', 'p1'], ['tower', 'p1'], ['p1', 'p2'], ['shelter', 'p2'], ['bike', 'p2'], ['range', 'p2'], ['bunker', 'p2']];
 const ROUTE = { gunsmith: [0, 1], spares: [0, 2, 4], warning: [3, 2, 1], hands: [3, 2, 0], spotter: [1, 2, 4], kitchen: [3, 5], tools: [0, 2, 5], fortress: [0, 1, 2, 3, 4, 6] };
 function drawCables(){
@@ -5889,9 +5898,9 @@ function yardFx(dt){
     YV.t = 130;
     const n = YV.n = (YV.n || 0) + 1;
     if (n % 5 === 0) em(YARD_POS.fire.x + (Math.random() - .5) * 4, YARD_POS.fire.y - 14, '190,184,172', 2.4, .004, -.016, 2200);
-    if (Y.job && n % 3 === 0) em(-40 + Math.random() * 3, bldLvl('workshop') >= 1 ? 204 : 250, '120,114,106', 3.2, .007, -.015, 2400);
-    if (Y.job && Math.random() < .3) for (let i = 0; i < 4; i++) em(-104 + Math.random() * 6, 268, '255,196,90', .9, (Math.random() - .5) * .07, -.03 - Math.random() * .04, 520, 'k');
-    if (n % 4 === 0) em(-210, 312, '90,88,84', 1.6, .006, -.014, 1300);
+    if (Y.job && n % 3 === 0) em(...(bldLvl('workshop') >= 2 ? yOn('workshop', .27, -.53) : yOn('workshop', .27, -.24)), '120,114,106', 3.2, .007, -.015, 2400);
+    if (Y.job && Math.random() < .3) for (let i = 0, [ax, ay] = yOn('workshop', .02, -.165); i < 4; i++) em(ax + Math.random() * 4, ay, '255,196,90', .9, (Math.random() - .5) * .07, -.03 - Math.random() * .04, 520, 'k');
+    if (n % 4 === 0) em(-145, 260, '90,88,84', 1.5, .006, -.014, 1300);
     for (const id of BLD_IDS) if (Y.bld[id].t > 0 && Math.random() < .3){ const P = YARD_POS[id], x = P.cx + (Math.random() - .5) * P.hw, y = P.y - P.up * Math.random() * .7; for (let i = 0; i < 3; i++) em(x, y, '255,214,140', .8, (Math.random() - .5) * .06, -.02 - Math.random() * .03, 420, 'k'); em(x, y + 4, '170,150,120', 2, 0, -.006, 700); }
   }
   for (let i = YFX.length - 1; i >= 0; i--){ const p = YFX[i]; p.life -= dt; if (p.life <= 0){ YFX.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'k') p.vy += .00022 * dt; }
@@ -5901,27 +5910,54 @@ function drawYardLife(dt){
   if (!IMG.cut_workshop_0) return;
   drawCables();
   drawCrew();
-  if (bldLvl('tower') >= 2 && S.cmd.look > 0) if (troopOn('rifleman')) troopAt('rifleman', 'rifle', -240, 196, .55, Math.sin(G.time * .0002) > -.3 ? 1 : -1, .1 + Math.sin(G.time * .0007) * .12, 0, 0); else { const Sp = SPR.rifleman; ctx.drawImage(Sp.cv, -240 - Sp.ax * .55, 196 - Sp.ay * .55, Sp.w * .55, Sp.h * .55); }
+  if (bldLvl('tower') >= 3){ if (S.cmd.look > 0) drawTowerMan(); drawSpotLamp(); }
   flame(YARD_POS.fire.x, YARD_POS.fire.y - 4, 1.05, .2);
   for (const p of YFX){ const k = p.life / p.max; ctx.globalAlpha = p.k === 'k' ? k : .34 * k; ctx.fillStyle = `rgb(${p.col})`; const r = p.k === 'k' ? p.r : p.r * (2.6 - 1.6 * k); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.28); ctx.fill(); }
   ctx.globalAlpha = 1;
 }
-// warm light: the fire, the forge, lit windows, and the watchtower's searchlight sweeping the yard
+/* ---------- the watchtower's searchlight ----------
+   One lamp on the roof, one beam. It turns to where the light falls on the road, so the beam you
+   see from the front is the same one that leaves the tower. In daylight it only looks around. */
+const spotLit = () => DARK_THEMES.includes(G.theme) || emOn();
+const spotAt = () => yOn('tower', -.02, -.585);
+function spotTurn(){ const [x, y] = spotAt(); return spotLit() ? Math.atan2(SPOT.y - y, SPOT.x - x) : .34 + Math.sin(G.time * .0004) * .3; }
+function drawSpotLamp(){
+  const [x, y] = spotAt(), a = spotTurn(), ink = '#17120e';
+  ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = ink; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(0, 7); ctx.lineTo(0, 1); ctx.stroke(); ctx.strokeStyle = '#6d6a5c'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.rotate(a);
+  ctx.beginPath(); ctx.moveTo(3.6, -4.2); ctx.lineTo(-2.2, -3.6); ctx.quadraticCurveTo(-5.6, -2.6, -5.6, 0); ctx.quadraticCurveTo(-5.6, 2.6, -2.2, 3.6); ctx.lineTo(3.6, 4.2); ctx.closePath();
+  ctx.fillStyle = '#5b6150'; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,240,.22)'; ctx.beginPath(); ctx.ellipse(-1, -2, 3, .9, -.06, 0, 6.28); ctx.fill();
+  ctx.strokeStyle = 'rgba(23,18,14,.6)'; ctx.lineWidth = .8; for (const q of [-2, 0]){ ctx.beginPath(); ctx.moveTo(q, -3.6); ctx.lineTo(q, 3.6); ctx.stroke(); }
+  ctx.fillStyle = spotLit() ? '#fffbe6' : '#a9bcc0'; ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(3.7, 0, 1.7, 4.2, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawSpotBeam(b){
+  const [lx, ly] = spotAt(), a = spotTurn(), cs = Math.cos(a), sn = Math.sin(a), x = lx + cs * 4.4, y = ly + sn * 4.4, g = ctx.createLinearGradient(x, y, b.x, b.y);
+  g.addColorStop(0, 'rgba(255,248,214,.42)'); g.addColorStop(.2, 'rgba(255,248,214,.15)'); g.addColorStop(1, 'rgba(255,248,214,.05)'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(x - sn * -3.6, y + cs * -3.6); ctx.lineTo(b.x - sn * -30, b.y + cs * -30); ctx.lineTo(b.x - sn * 30, b.y + cs * 30); ctx.lineTo(x - sn * 3.6, y + cs * 3.6); ctx.closePath(); ctx.fill();
+  glowAt(x, y, 15, '255,248,214', .85); glowAt(b.x, b.y, 58, '255,248,214', .2);
+}
+// the lookout stands inside, behind the railing and under the roof
+function drawTowerMan(){
+  const Sp = SPR.rifleman, q = (px, py) => yOn('tower', px / 557 * .9116 - .4173, py / 365 * .5974 - .5679), k = .74, [x, y] = q(296 + Math.sin(G.time * .0003) * 14, 128);
+  ctx.save(); ctx.beginPath(); for (const [px, py] of [[243, 47], [330, 62], [338, 82], [338, 116], [243, 107]]) ctx.lineTo(...q(px, py)); ctx.clip();
+  const f = spotLit() || Math.cos(G.time * .0003) > 0 ? 1 : -1;
+  if (troopOn('rifleman')) troopAt('rifleman', 'rifle', x, y, k, f, .1 + Math.sin(G.time * .0007) * .12, 0, 0);
+  else { ctx.translate(x, y); ctx.scale(f, 1); ctx.drawImage(Sp.cv, -Sp.ax * k, -Sp.ay * k, Sp.w * k, Sp.h * k); }
+  ctx.restore();
+}
+// warm light: the fire, the forge, lit windows
 function drawYardLights(){
   if (!IMG.cut_workshop_0) return;
   const dark = DARK_THEMES.includes(G.theme) || emOn(), m = dark ? 1 : .45, f = .86 + .14 * Math.sin(G.time * .013) * Math.sin(G.time * .0071);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   glowAt(YARD_POS.fire.x, YARD_POS.fire.y - 6, 62 * f, '255,150,60', .5 * m);
-  if (S.yard.job) glowAt(-104, 264, 44 * f, '255,130,40', .55 * m);
-  if (bldLvl('shelter') >= 1) glowAt(-228, 434, 34, '255,190,100', .32 * m);
-  if (bldLvl('bike') >= 3 && bikeHome()) glowAt(-48, 430, 24, '255,226,160', .3 * m);
-  if (bldLvl('tower') >= 3){
-    const a = .5 + Math.sin(G.time * .00045) * .85, x = -258, y = 188, L = 210, w = .13;
-    const g = ctx.createLinearGradient(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L);
-    g.addColorStop(0, `rgba(255,248,214,${.34 * (dark ? 1 : .5)})`); g.addColorStop(1, 'rgba(255,248,214,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a - w) * L, y + Math.sin(a - w) * L); ctx.lineTo(x + Math.cos(a + w) * L, y + Math.sin(a + w) * L); ctx.closePath(); ctx.fill();
-    glowAt(x, y, 15, '255,248,214', .8);
-  }
+  if (S.yard.job) glowAt(...yOn('workshop', .1, -.15), 38 * f, '255,130,40', .55 * m);
+  if (bldLvl('shelter') >= 1) glowAt(...yOn('shelter', .04, -.1), 30, '255,190,100', .32 * m);
+  if (bldLvl('shelter') >= 3) glowAt(...yOn('shelter', .278, -.16), 20 * f, '255,150,60', .5 * m);
+  if (bldLvl('bike') >= 2 && bikeHome()) glowAt(...yOn('bike', bldLvl('bike') >= 3 ? -.07 : -.17, -.33), 10, '255,226,160', .36 * m);
   ctx.restore();
 }
 
@@ -7019,19 +7055,14 @@ function drawNight(){
   bikeBeam(hole);
   for (const p of G.fx) if (p.k === 'zap') hole(p.x2, p.y2, 26, .8 * p.life / p.max);
   if (VIEW.l < 0){
-    hole(YARD_POS.fire.x, YARD_POS.fire.y, 86, .95); hole(-98, 246, 82, S.yard.job ? .85 : .6); hole(-250, 226, 66, .55); hole(-232, 414, 74, bldLvl('shelter') ? .8 : .45); hole(-80, 420, 66, .55); hole(-240, 540, 54, .5);
+    hole(YARD_POS.fire.x, YARD_POS.fire.y, 86, .95); hole(-228, 242, 72, S.yard.job ? .85 : .6); hole(-64, 232, 62, .6); hole(-228, 418, 70, bldLvl('shelter') ? .8 : .45); hole(-76, 428, 50, .6); hole(-240, 540, 54, .5);
   }
   d.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCv, x0, y0, cw / NIGHT_K, ch / NIGHT_K);
   // lamp glow on top: warm at the harbor, ghostly green in the graveyard
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if (staticTier >= 3) for (const [x, y] of BUNKER_LAMPS){ glowAt(x, y, 13, '255,232,170', .75); glowAt(x, y + 14, 30, '255,232,170', .16); }
-  if (beam){
-    const x0 = -26, y0 = 188, a = Math.atan2(beam.y - y0, beam.x - x0), l = Math.hypot(beam.x - x0, beam.y - y0), w = 30 / l, g = ctx.createLinearGradient(x0, y0, beam.x, beam.y);
-    g.addColorStop(0, 'rgba(255,248,214,.13)'); g.addColorStop(1, 'rgba(255,248,214,.05)'); ctx.fillStyle = g;
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + Math.cos(a - w) * l, y0 + Math.sin(a - w) * l); ctx.lineTo(x0 + Math.cos(a + w) * l, y0 + Math.sin(a + w) * l); ctx.closePath(); ctx.fill();
-    glowAt(beam.x, beam.y, 58, '255,248,214', .2);
-  }
+  if (beam) drawSpotBeam(beam);
   bikeBeam();
   for (const [x, y] of LAMPS) glowAt(x, y, 44, grave ? '150,255,190' : '255,214,120', grave ? 0.2 : 0.25);
   ctx.restore();
@@ -8133,7 +8164,7 @@ const UI = {
     set('planT', G.plan ? Math.ceil(G.plan.t / 1000) : 0, v => { $('plTimer').textContent = v + 's'; });
     const emK = G.em.phase === 'idle' ? '' : G.em.phase + Math.ceil(G.em.t / 1000);
     set('emCls', G.em.phase, v => $('wavePill').classList.toggle('em', v !== 'idle'));
-    set('zone', zoneOf(G.wave) + G.theme + LAYOUT + emK, () => { $('zoneLbl').textContent = emK ? (G.em.phase === 'warn' ? 'Emission in ' : 'Emission · ') + Math.ceil(G.em.t / 1000) + ' s' : (LAYOUT > 1 ? 'Stage ' + toRoman(LAYOUT) + ' · ' : '') + ZONE_NAMES[G.theme]; $('wavePill').title = 'Zone ' + zoneOf(G.wave) + ' · ' + ZONE_NAMES[G.theme]; });
+    set('zone', zoneOf(G.wave) + G.theme + LAYOUT + emK, () => { $('zoneLbl').textContent = emK ? (G.em.phase === 'warn' ? 'Emission in ' : 'Emission · ') + Math.ceil(G.em.t / 1000) + ' s' : (LAYOUT > 1 ? 'Stage ' + toRoman(LAYOUT) + ' · ' + ZONE_SHORT[G.theme] : ZONE_NAMES[G.theme]); $('wavePill').title = 'Zone ' + zoneOf(G.wave) + ' · ' + ZONE_NAMES[G.theme]; });
     const boss = G.boss && !G.boss.dead;
     set('bossMode', !!boss, v => $('wavePill').classList.toggle('boss', v));
     const fill = boss ? Math.max(0, G.boss.hp) / G.boss.max : G.waveTotal ? G.waveKills / G.waveTotal : 0;

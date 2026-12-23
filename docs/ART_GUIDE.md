@@ -275,6 +275,8 @@ Generate several characters in one **2 × 2 grid of square panels with thin dark
 | Soldier portraits, **gritty** (8 + Bertha's card pose) | 256 × 256 WebP, transparent | Armory cards, Squad list, soldier panel, BUILD bar, command icons |
 | Soldier portraits, **chibi** (8) | 256 × 256 WebP, transparent | The same places, when "Soldier style: Chibi" is chosen |
 
+**Size in the base.** A soldier there stands 22 logical px tall, so one metre is about 12.6 px. A building is scaled by what is painted in it: garage door 2.8 m, bunker door just over a man, railings chest high, and the sidecar bike as long as the one that drives on the road. The sizes are in `YARD_POS` in `src/game.html`.
+
 **The pipeline that works:**
 1. Ask for a 2 × 2 grid with a magenta background.
 2. Cut the panels.

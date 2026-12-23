@@ -449,6 +449,12 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 .pt-act .buy{ min-width: calc(58*var(--u)); height: calc(40*var(--u)); padding: 0 calc(5*var(--u)); }
 .pt-two{ flex-direction: column; }
 .pt-two .buy{ min-width: calc(104*var(--u)); height: calc(34*var(--u)); }
+.gear-row{ align-items: center; }
+.gear-row .pt-two .buy{ min-width: calc(92*var(--u)); height: calc(36*var(--u)); }
+.gear-row.on{ border-color: var(--amber); }
+.gear-row b[data-mk="2"]{ color: #a9c4e4; } .gear-row b[data-mk="3"]{ color: #ff9a86; } .gear-row b[data-mk="4"]{ color: #ffd34d; text-shadow: 0 0 calc(6*var(--u)) rgba(255,211,77,.6); }
+.gear-sp{ color: var(--amber) !important; }
+#sheet .gear-btn{ width: 100%; max-width: none; height: calc(36*var(--u)); }
 .bar-row{ min-height: calc(50*var(--u)); }
 .bar-row.on{ border-color: var(--amber); background: rgba(212,161,61,.08); }
 .bar-mv{ width: calc(44*var(--u)); height: calc(40*var(--u)); display: grid; place-items: center; color: var(--amber); }
@@ -858,7 +864,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 4.8 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 4.9 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -994,6 +1000,10 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
         <p class="won-p">The <b>Shelter</b> (opens at wave 20) is the answer: the cellar halves the squad's penalty, the blast door ends it and adds bunker health, and once survivors move into the bunks they raise what you earn while away and search the wreckage for scrap after every storm.</p>
         <p class="won-p">Plates and fasteners rebuild the ruins in three stages each. The <b>Workshop</b> speeds up the forge, cuts every coin price by 8% and finds more scrap. The <b>Watchtower</b> gives soldiers range, lookouts punch and, at the top, the whole squad more damage. Building a stage takes a few minutes. Everything in the base stays when you evacuate.</p>
         <p class="won-p">The <b>bunker</b> itself is rebuilt as you raise Fortify Bunker: concrete at level <b>5</b>, steel plates at <b>15</b>, armour and lamps at <b>30</b>. Six sandbag nests on its roof wait for your <b>Lookouts</b>. The <b>journal</b> by the fire fills up as the war goes on.</p>
+      </div>
+      <div class="won-group"><h3>Weapon workshop</h3>
+        <p class="won-p">With the Workshop at stage <b>III</b> the machine shop improves the squad's weapons, type by type: <b>steel plates</b> for damage, <b>fasteners</b> for fire rate. There is no top level, and it stays when you evacuate. Medics get a stronger and wider aura instead.</p>
+        <p class="won-p">When both reach <b>5</b>, <b>10</b> and <b>20</b> the weapon becomes Mk II, III and IV. Each mark brings the type's own speciality and a better looking gun. Open it from the Workshop or from any soldier's panel. The <b>furnace</b>, paid for in scrap, makes the forge faster.</p>
       </div>
       <div class="won-group"><h3>Barricades</h3>
         <p class="won-p">With the Workshop at stage <b>II</b> you can put up to three barricades across the road. Zombies stop at one and have to break it down while your squad shoots. <b>Leapers</b> jump over it, <b>exploders</b> and bosses tear it up fast.</p>
@@ -2817,7 +2827,7 @@ const Store = {
       unlocks: m.unlocks || { radio: false, qm: false }, auto: m.auto || { abil: true, qm: true },
       rec: m.rec || { kills: 0, bosses: 0, coins: 0, play: 0, falls: 0 }, tips: m.tips || {},
       set: m.set || {}, muted: !!m.muted, speed: m.speed || 1, buy: m.buy || 1,
-      lastSeen: Date.now(), rate: m.rate || 0, yard: m.yard || yardFresh(), road: m.road || roadFresh(), parts: m.parts || partsFresh(), budmo: m.budmo || budFresh()
+      lastSeen: Date.now(), rate: m.rate || 0, yard: m.yard || yardFresh(), road: m.road || roadFresh(), gear: m.gear || gearFresh(), parts: m.parts || partsFresh(), budmo: m.budmo || budFresh()
     };
   },
   data: null,
@@ -2843,6 +2853,7 @@ const Store = {
     d.rush = !!d.rush;
     d.yard = yardNorm(d.yard);
     d.road = roadNorm(d.road);
+    d.gear = gearNorm(d.gear);
     d.parts = partsNorm(d.parts);
     d.budmo = budNorm(d.budmo);
     d.runBest = Math.max(d.wave, num(d.runBest, 1)); d.best = Math.max(d.runBest, num(d.best, 1));
@@ -2955,7 +2966,7 @@ const bldOpen = id => S.best >= (BLD[id].open || 0);
 const BLD_IDS = Object.keys(BLD);
 const yardOpen = () => S.best >= YARD.open;
 const bldLvl = id => (S && S.yard && S.yard.bld[id] && S.yard.bld[id].lvl) || 0;
-const forgeMul = () => (bldLvl('workshop') >= 1 ? 1.5 : 1) * (bldLvl('workshop') >= 3 ? 2 : 1) * (linkOn('hands') ? 1.2 : 1);
+const forgeMul = () => (bldLvl('workshop') >= 1 ? 1.5 : 1) * (bldLvl('workshop') >= 3 ? 2 : 1) * (linkOn('hands') ? 1.2 : 1) * furMul();
 const scrapMul = () => trait('scrap') * Math.pow(YARD.stageScrap, stageOf(G.wave) - 1) * (bldLvl('workshop') >= 3 ? 1.25 : 1);
 const plateValue = () => YARD.sell * rewMul(G.wave);
 const yardFresh = () => ({ scrap: 0, plates: 0, fast: 0, mode: 'auto', job: null, made: { plate: 0, fast: 0 }, seen: 0, veh: vehFresh(),
@@ -2967,7 +2978,7 @@ function yardNorm(y){
   d.mode = JOBS[y.mode] || y.mode === 'auto' || y.mode === 'off' ? y.mode : 'auto';
   d.job = y.job && JOBS[y.job.k] ? { k: y.job.k, t: clamp(num(y.job.t, 0), 0, JOBS[y.job.k].ms) } : null;
   if (y.made) for (const k in JOBS) d.made[k] = Math.max(0, Math.floor(num(y.made[k], 0)));
-  d.seen = y.seen ? 1 : 0;
+  d.seen = y.seen ? 1 : 0; d.fur = clamp(Math.floor(num(y.fur, 0)), 0, 200);
   d.veh = vehNorm(y.veh);
   for (const id of BLD_IDS){
     const b = (y.bld && y.bld[id]) || {}, N = BLD[id].stages.length;
@@ -3617,17 +3628,120 @@ function batchFor(L){
   return { n: S.buy, cost: batchCost(L, S.buy) };
 }
 
+/* ---------- better weapons look better ----------
+   Mk II: blued steel and a brass ring. Mk III: a red lacquered stock and two rings. Mk IV: gold, with dark wood.
+   Made once per gun from its own picture, so nothing new has to be loaded. */
+// hand: the picture also shows the hand that holds it, so only the front half is touched
+function gunMk(U, mk, hand){
+  const S = U.mk || (U.mk = {}); if (S[mk]) return S[mk];
+  const P = U.P, W = U.cv.width, H = U.cv.height, k = W / P.w, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H;
+  x.drawImage(U.cv, 0, 0);
+  // a wash of colour over the gun from x0 to x1 of its length, soft at both ends
+  const wash = (mode, rgb, a, x0, x1) => { const g = x.createLinearGradient(0, 0, W, 0), q = v => Math.max(0, Math.min(1, v)); g.addColorStop(q(x0 - .07), `rgba(${rgb},${x0 <= 0 ? a : 0})`); g.addColorStop(q(x0 + .05), `rgba(${rgb},${a})`); g.addColorStop(q(x1 - .05), `rgba(${rgb},${a})`); g.addColorStop(q(x1 + .07), `rgba(${rgb},${x1 >= 1 ? a : 0})`); x.globalCompositeOperation = mode; x.fillStyle = g; x.fillRect(0, 0, W, H); };
+  const st = hand ? .5 : P.mode === 'side' ? .26 : .33;                   // where the stock or grip ends
+  if (mk === 2){ wash('color', '70,92,124', .5, hand ? st : 0, 1); wash('soft-light', '190,214,255', .3, st, 1); }
+  if (mk === 3){ wash('color', '58,70,92', .45, st, 1); wash('soft-light', '200,220,255', .32, st, 1); if (!hand){ wash('color', '138,32,24', .78, 0, st); wash('soft-light', '225,100,80', .4, 0, st); } }
+  if (mk >= 4){ wash('color', '226,158,28', .95, st, 1); wash('overlay', '255,214,110', .5, st, 1); wash('soft-light', '255,244,200', .4, st, 1); if (!hand){ wash('color', '66,34,20', .8, 0, st); wash('multiply', '120,84,70', .55, 0, st); } }
+  x.globalCompositeOperation = 'destination-in'; x.fillStyle = '#000'; x.drawImage(U.cv, 0, 0); x.globalCompositeOperation = 'source-over';
+  // rings go round the barrel where it is slimmest
+  const D = x.getImageData(0, 0, W, H).data, u = k * Math.min(1, P.w / 20), my = Math.round(P.m[1] * k), on = (X, y) => y >= 0 && y < H && D[(y * W + X) * 4 + 3] > 110;
+  const span = X => { let a = my; if (!on(X, a)){ let d = 1; for (; d < 3 * u; d++){ if (on(X, a + d)){ a += d; break; } if (on(X, a - d)){ a -= d; break; } } if (d >= 3 * u) return null; } let b = a; while (on(X, a - 1)) a--; while (on(X, b + 1)) b++; return [a, b]; };
+  const put = [], n = Math.min(2, mk - 1), from = Math.round(P.m[0] * k - 13 * u), to = Math.round(P.m[0] * k - 2.2 * u), w = 1.15 * u;
+  for (let i = 0; i < n; i++){
+    let best = null; for (let X = Math.max(1, from); X < to; X++){ if (put.some(q => Math.abs(q - X) < 2.1 * u)) continue; const s = span(X); if (!s) continue; const h = s[1] - s[0] - (X - from) / (to - from) * .5 * u; if (!best || h < best.h) best = { X, h, s }; }
+    if (!best || best.s[1] - best.s[0] > 5 * u) break; put.push(best.X);
+    const t = best.s[0] - .25 * u, h = best.s[1] - best.s[0] + .5 * u, g = x.createLinearGradient(0, t, 0, t + h), A = mk >= 4 ? ['#fff', '#d3dae0', '#6f7a84'] : ['#fff0b8', '#dfa536', '#6b4312'];
+    x.fillStyle = 'rgba(18,13,8,.85)'; x.fillRect(best.X - w / 2 - .3 * u, t, w + .6 * u, h); g.addColorStop(0, A[2]); g.addColorStop(.28, A[0]); g.addColorStop(.55, A[1]); g.addColorStop(1, A[2]); x.fillStyle = g; x.fillRect(best.X - w / 2, t, w, h);
+  }
+  return (S[mk] = { cv: c, P, ang: U.ang, dark: U.dark });
+}
+/* ============================================================
+   WEAPON WORKSHOP. The machine shop (Workshop stage III) works on the squad's weapons, one type at
+   a time: steel plates for damage, fasteners for fire rate, without an end, and it all stays when you
+   evacuate. When both reach 5, 10 and 20 the weapon becomes Mk II, III and IV. Every mark brings the
+   type's own speciality, a step stronger each time, and a better looking gun.
+   ============================================================ */
+const GEAR = { dmg: 1.1, rate: 0.04, reachMax: 30, at: [5, 10, 20], burnMs: 2000, iceMs: 750 };
+const pct = v => Math.round(v * 100) + '%';
+const SPEC = {
+  rifle:     { name: 'Armour-piercing rounds', v: [.2, .35, .5],   what: v => `${pct(v)} more of every shot gets through armour` },
+  gunner:    { name: 'Long belt',              v: [.25, .4, .55],  what: v => `fires up to ${pct(v)} faster the longer he keeps going` },
+  medic:     { name: 'Adrenaline',             v: [1500, 2500, 3500], what: v => `Rally lasts ${v / 1000} seconds longer` },
+  grenadier: { name: 'Fragmentation',          v: [.2, .35, .5],   what: v => `blasts reach ${pct(v)} wider` },
+  sniper:    { name: 'Heavy rounds',           v: [1, 2, 3],       what: v => `each round goes through ${v} more zombie${v > 1 ? 's' : ''}` },
+  flamer:    { name: 'Sticky fuel',            v: [.5, .8, 1.1],   what: v => `zombies burn on for 2 seconds, ${pct(v)} of a hit each second` },
+  tank:      { name: 'Autoloader',             v: [5, 4, 3],       what: v => `every ${v === 3 ? '3rd' : v + 'th'} shot is a double` },
+  cryo:      { name: 'Deep freeze',            v: [.08, .12, .16], what: v => `${pct(v)} of hits freeze a zombie solid for a moment` }
+};
+const MK = ['Mk I', 'Mk II', 'Mk III', 'Mk IV'];
+const gearOpen = () => bldLvl('workshop') >= 3;
+const gearFresh = () => Object.fromEntries(UNIT_ORDER.map(t => [t, { d: 0, r: 0 }]));
+function gearNorm(g){ const o = gearFresh(), n = v => clamp(Math.floor(Number.isFinite(+v) ? +v : 0), 0, 500); if (g && typeof g === 'object') for (const t in o) if (g[t]) o[t] = { d: n(g[t].d), r: n(g[t].r) }; return o; }
+const gearOf = t => (S && S.gear && S.gear[t]) || { d: 0, r: 0 };
+const gearMk = t => { const g = gearOf(t), m = Math.min(g.d, g.r); return m >= GEAR.at[2] ? 4 : m >= GEAR.at[1] ? 3 : m >= GEAR.at[0] ? 2 : 1; };
+const gearSpec = t => { const m = gearMk(t); return m > 1 ? SPEC[t].v[m - 2] : 0; };
+const gearDmg = (t, d = gearOf(t).d) => Math.pow(GEAR.dmg, d), gearRate = (t, r = gearOf(t).r) => 1 + GEAR.rate * r;
+const gearReach = (r = gearOf('medic').r) => 1 + 0.02 * Math.min(r, GEAR.reachMax);       // the medic's own: how far her aura goes
+const auraR = () => UNITS.medic.aura * gearReach();
+const gearCost = (k, L) => Math.round((k === 'd' ? 12 : 20) * Math.pow(1.16, L));
+function gearUp(t, k){
+  const g = S.gear[t], c = gearCost(k, g[k]), Y = S.yard, w = k === 'd' ? 'plates' : 'fast';
+  if (!gearOpen() || Y[w] < c || (t === 'medic' && k === 'r' && g.r >= GEAR.reachMax)) return false;
+  const m = gearMk(t); Y[w] -= c; g[k]++; S.rec.gear = (S.rec.gear || 0) + 1; syncTowers();
+  if (gearMk(t) > m){
+    const n = gearMk(t), P = SPEC[t]; SFX.play('win'); UI.banner(`${UNITS[t].name.toUpperCase()} · ${MK[n - 1].toUpperCase()}`, `${P.name}: ${P.what(P.v[n - 2])}`, 3600);
+    for (const o of TW) if (o.type === t){ o.bump = 260; puff(o.x, o.y, '#ffd34d', 10); G.fx.push({ k: 'ring', x: o.x, y: o.y + 6, r: o.T.big ? 18 : 14, life: 520, max: 520, col: '#ffd34d' }); }
+  } else SFX.play('clink');
+  Store.save(); return true;
+}
+/* the furnace: scrap piles up faster than the forge can melt it, so a bigger furnace is paid for in scrap */
+const furCost = L => five(200 * Math.pow(1.25, L)), furMul = () => 1 + 0.1 * ((S && S.yard && S.yard.fur) || 0);
+function furUp(){ const Y = S.yard, c = furCost(Y.fur || 0); if (!gearOpen() || Y.scrap < c) return false; Y.scrap -= c; Y.fur = (Y.fur || 0) + 1; SFX.play('deploy'); Store.save(); return true; }
+
+/* ---------- the specialities at work ---------- */
+function burnOn(z, b){ if (z.T.fireproof || z.dead) return; const d = b.own.st.dmg * b.own.st.burn / 1000; z.burnD = z.burnT > 0 ? Math.max(z.burnD, d) : d; z.burnT = GEAR.burnMs; z.burnO = b.own; }
+function burnTick(z, dt){
+  z.burnT -= dt; z.burnA = (z.burnA || 0) + dt; if (z.burnA < 250) return;
+  const a = z.burnA; z.burnA = 0; if (G.fx.length < 300) G.fx.push({ k: 'p', x: z.x + (Math.random() - .5) * z.T.r * 1.3, y: z.y - 2 - Math.random() * 8, vx: (Math.random() - .5) * .01, vy: -.03, life: 380, max: 380, col: Math.random() < .5 ? '#ffb347' : '#ff7a2e' });
+  hurtZombie(z, z.burnD * a, z.burnO, 'fire');
+}
+function iceOn(z){
+  z.joltT = Math.max(z.joltT || 0, GEAR.iceMs); z.iceT = G.time + GEAR.iceMs;
+  if (G.fx.length < 340) for (let i = 0; i < 4; i++) G.fx.push({ k: 'shard', x: z.x, y: z.y - 4, vx: (Math.random() - .5) * .1, vy: -.02 - Math.random() * .04, life: 420, max: 420, col: '#d8f4ff' });
+}
+// brass rings on a tank's barrel, one for each mark; Mk IV gilds the barrel
+function tankMk(Tu, mk){
+  const x1 = Tu.w - Tu.ax, n = mk - 1; if (mk >= 4){ ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = '#f0b32c'; ctx.fillRect(x1 - 11, -1.9, 10.4, 3.8); ctx.restore(); }
+  for (let i = 0; i < Math.min(3, n); i++){ const x = x1 - 3.4 - i * 2.7; ctx.fillStyle = '#17120e'; ctx.fillRect(x - .35, -2.6, 1.9, 5.2); ctx.fillStyle = mk >= 4 ? '#eef2f5' : '#e2aa3c'; ctx.fillRect(x, -2.3, 1.2, 4.6); }
+}
+const RIG_MK = {};
+function gearRig(R, mk){ if (mk < 2 || !R || !R.pistol) return R; const key = mk + '|' + R.pistol.cv.width; return RIG_MK[key] || (RIG_MK[key] = { ...R, pistol: { ...R.pistol, ...gunMk(R.pistol, mk, true) } }); }
+let TROOP_MK = 1;
+
+/* ---------- a rack of the squad's rifles beside the workshop ---------- */
+function paintRack(c, x, y){
+  const T = TROOPS; if (!T || !gearOpen()) return;
+  c.save(); c.translate(x, y); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(4, 2, 19, 4.6, 0, 0, 6.28); c.fill();
+  const bar = (a, b, w, h) => { c.fillStyle = '#17110a'; c.fillRect(a - .7, b - .7, w + 1.4, h + 1.4); c.fillStyle = '#8a6238'; c.fillRect(a, b, w, h); c.fillStyle = 'rgba(255,220,160,.25)'; c.fillRect(a, b, w, h * .35); };
+  bar(-15, -17, 2.2, 18); bar(13, -17, 2.2, 18); bar(-16, -3, 32, 2.4);
+  [['rifle', 'rifle'], ['lmg', 'gunner'], ['srifle', 'sniper'], ['launcher', 'grenadier']].forEach(([g, t], i) => {
+    const mk = gearMk(t), U = mk > 1 ? gunMk(T.guns[g], mk) : T.guns[g], P = U.P, s = .56; c.save(); c.translate(-10.5 + i * 7, -1.6); c.rotate(-1.5 + (i - 1.5) * .05); c.scale(s, s); c.drawImage(U.cv, 0, -P.h * .5, P.w, P.h); c.restore();
+  });
+  bar(-16, -14, 32, 2.2); c.restore();
+}
+
 function statsOf(type, L){
   const T = UNITS[type];
-  const cd = card(CARD_FOR[type]);
+  const cd = card(CARD_FOR[type]), sp = gearSpec(type);
   return {
-    dmg: T.dmg * lvlDmg(L) * (1 + 0.5 * cd) * (1 + 0.1 * perk('vet')) * trainMul('dmg') * (bldLvl('tower') >= 3 ? 1.1 : 1) * (linkOn('fortress') ? 1.1 : 1) * ARMS,
-    rof: T.rof / lvlRate(L) / (starsOf(CARD_FOR[type]) >= STAR_MAX ? 1.3 : 1) / trainMul('rof') / trait('rof'),
+    dmg: T.dmg * lvlDmg(L) * (1 + 0.5 * cd) * (1 + 0.1 * perk('vet')) * trainMul('dmg') * (bldLvl('tower') >= 3 ? 1.1 : 1) * (linkOn('fortress') ? 1.1 : 1) * ARMS * gearDmg(type),
+    rof: T.rof / lvlRate(L) / (starsOf(CARD_FOR[type]) >= STAR_MAX ? 1.3 : 1) / trainMul('rof') / trait('rof') / (type === 'medic' ? 1 : gearRate(type)),
     range: (T.range + (T.flame ? 2 * Math.min(10, card('napalm')) : 0)) * (1 + scopeOf(card('scope'))) * (bldLvl('tower') >= 1 ? 1.05 : 1) * traitRange(),
-    splash: !T.splash ? 0 : type === 'tank' ? T.splash + 2 * Math.min(25, card('he')) : T.splash + Math.min(25, card('shrapnel')),
-    pierce: T.pierce ? T.pierce + deadPierce(card('deadeye')) : 0,
+    splash: !T.splash ? 0 : type === 'tank' ? T.splash + 2 * Math.min(25, card('he')) : (T.splash + Math.min(25, card('shrapnel'))) * (1 + sp),
+    pierce: T.pierce ? T.pierce + deadPierce(card('deadeye')) + sp : 0,
+    ap: type === 'rifle' ? sp : 0, belt: type === 'gunner' ? sp : 0, burn: T.flame ? sp : 0, twin: type === 'tank' ? sp : 0, frz: T.slow ? sp : 0,
     slow: T.slow ? slowOf(card('deepfreeze')) : null,
-    aura: T.aura ? 1.15 + 0.01 * Math.min(25, L) + triageAuraOf(card('triage')) : 1,
+    aura: T.aura ? 1.15 + 0.01 * Math.min(25, L) + triageAuraOf(card('triage')) + 0.02 * gearOf('medic').d : 1,
     regen: T.support ? 0.0025 * (1 + 0.12 * (L - 1)) * (1 + 0.3 * card('triage')) : 0
   };
 }
@@ -3793,7 +3907,7 @@ function autoPlace(){
     for (let r = 0; r < GROWS; r++) for (let c = 0; c < GCOLS; c++){
       if (!canBuild(c, r)) continue;
       let v = m[r * GCOLS + c];
-      if (T.support){ v = v * 0.001; for (const o of S.towers) if (o.c >= 0 && !UNITS[o.type].support && Math.hypot(cellX(o.c) - cellX(c), cellY(o.r) - cellY(r)) <= T.aura) v += 1 + o.lvl * 0.01; }
+      if (T.support){ v = v * 0.001; for (const o of S.towers) if (o.c >= 0 && !UNITS[o.type].support && Math.hypot(cellX(o.c) - cellX(c), cellY(o.r) - cellY(r)) <= auraR()) v += 1 + o.lvl * 0.01; }
       if (v > bv){ bv = v; best = r * GCOLS + c; }
     }
     if (best < 0){ lost.push(s); continue; }
@@ -3877,7 +3991,7 @@ function update(dt){
   const towers = allTowers();
   for (const t of towers) t.buff = 1;
   for (const m of towers) if (m.T.support) for (const t of towers)
-    if (t !== m && Math.hypot(t.x - m.x, t.y - m.y) <= m.T.aura) t.buff = Math.max(t.buff, m.st.aura);
+    if (t !== m && Math.hypot(t.x - m.x, t.y - m.y) <= auraR()) t.buff = Math.max(t.buff, m.st.aura);
   for (const j of G.jammers) for (const t of towers) if (t.buff > 1 && Math.hypot(t.x - j.x, t.y - j.y) <= j.T.jam.r){ t.buff = 1; t.jammed = 300; }
   if (G.hangT > 0) G.hangT -= dt;
   if (G.hangMsgT > 0 && (G.hangMsgT -= dt) <= 0) UI.banner('HANGOVER', `The squad groans: "Comrade... help me..." · slow hands for ${linkOn('kitchen') ? 10 : 20} s`, 3600);
@@ -4275,6 +4389,7 @@ function updateZombie(z, dt){
   if (z.hotT > 0) z.hotT -= dt;
   if (z.markT > 0) z.markT -= dt;
   if (z.flinch > 0) z.flinch -= dt;
+  if (z.burnT > 0){ burnTick(z, dt); if (z.dead) return; }
   const T = z.T, stopAt = T.ranged ? PATH_LEN - T.ranged : PATH_LEN;
   if (z.windT > 0 || z.cwindT > 0){ z.moving = false; placeZombie(z); return; }     // a boss mid-ability stands still
   if (z.joltT > 0){ z.joltT -= dt; z.moving = false; placeZombie(z); return; }          // held by the current
@@ -4386,8 +4501,9 @@ function updateTower(t, dt, rmul){
   if (Math.abs(c) > 0.2) t.face = c >= 0 ? 1 : -1;          // a little dead zone so the body doesn't flicker
   if (t.T.big && tgt) t.heading += clamp(angDiff(t.heading, want), -dt * 0.001, dt * 0.001);
   idleFx(t, dt);
+  if (st.belt) t.beltK = clamp((t.beltK || 0) + (best ? dt / 4000 : -dt / 1500), 0, 1);
   if (!best || t.cd > 0 || Math.abs(angDiff(t.aim, want)) > A.tol) return;
-  t.cd = st.rof; t.flash = 90; t.kick = 1; t.cr = G.time;
+  t.cd = st.rof / (st.belt ? 1 + st.belt * t.beltK : 1); t.flash = 90; t.kick = 1; t.cr = G.time;
   const a = t.aim + (Math.random() - 0.5) * (t.T.spread || 0.03) * 2;
   if (!isFocus(t) && (t.type === 'rifle' || t.type === 'sniper' || (t.type === 'medic' && Math.random() < 0.6) || (t.type === 'gunner' && Math.random() < 0.35))){
     const pa = a + t.face * (Math.PI / 2) * (0.75 + Math.random() * 0.3), sp = 0.04 + Math.random() * 0.03;
@@ -4397,6 +4513,7 @@ function updateTower(t, dt, rmul){
   const mz = t.T.big ? 17 : 11, rg = t.mz && (rigOn(t) || troopOn(t.T.sprite)), ox = rg ? t.mz[0] : t.x + Math.cos(a) * mz, oy = rg ? t.mz[1] : t.y + 1 + Math.sin(a) * mz;
   if (t.type === 'tank'){
     G.shots.push({ k: 'shell', x: ox, y: oy, tx: best.x, ty: best.y, sp: 0.32, dmg: st.dmg, splash: st.splash, own: t, life: 2000 });
+    if (st.twin && (t.nSh = (t.nSh || 0) + 1) % st.twin === 0){ G.shots.push({ k: 'shell', x: ox, y: oy, tx: best.x + (Math.random() - .5) * 26, ty: best.y + (Math.random() - .5) * 18, sp: 0.24, dmg: st.dmg, splash: st.splash, own: t, life: 2000 }); t.flash = 130; }
     t.recoil = 120; G.shake = Math.max(G.shake, 1.5); SFX.play('cannon');
   } else if (t.type === 'grenadier'){
     // lobbed at where the target is now, so a fast runner can walk out of it
@@ -4439,7 +4556,7 @@ function updateShots(dt){
       for (let j = 0, n = G.zombies.length; j < n; j++){
         const z = G.zombies[j];
         if (z.dead || b.hit.has(z.id) || Math.abs(z.x - b.x) > z.T.r + 5 || Math.hypot(z.x - b.x, z.y - 2 - b.y) > z.T.r + 5) continue;
-        b.hit.add(z.id); hurtZombie(z, b.dmg, b.own, 'fire');
+        b.hit.add(z.id); hurtZombie(z, b.dmg, b.own, 'fire'); if (b.own.st.burn) burnOn(z, b);
       }
       continue;
     }
@@ -4460,6 +4577,7 @@ function updateShots(dt){
       if (isFocus(b.own)) impactFx(b.tx, b.ty, Math.atan2(b.vy || 0, b.vx || 1), !!b.slow);
       if (!shielded) puff(b.tx, b.ty, b.slow ? '#bff0ff' : '#4e7a2e', 3);
       // frost splashes a little, so a trooper thins out a crowd. A riot shield stops it
+      if (b.slow && !shielded && !z.dead && !z.T.big && !z.T.noSlow && b.own.st.frz && Math.random() < b.own.st.frz) iceOn(z);
       if (b.slow && !shielded) for (const o of G.zombies) if (!o.dead && Math.abs(o.x - z.x) < 60 && Math.hypot(o.x - z.x, o.y - z.y) < b.slow.r + o.T.r) chill(o, b.slow);
       if (b.k === 'snipe' && b.pierce > 0 && !shielded){
         // the round carries on into the zombies just behind
@@ -4501,7 +4619,7 @@ function hurtZombie(z, dmg, own, kind = 'bullet'){
   if (z.markT > 0 && kind !== 'snipe') dmg *= COMBO.mark;
   let dealt = dmg;
   if (z.T.armor){
-    dealt *= Math.min(1, armorPass(kind) + trait('armor') + (z.hotT > 0 && kind === 'bullet' ? COMBO.scorch : 0) + (own === PLAYER && kind === 'bullet' ? 0.15 * sk('ap') : 0)) * (kind === 'bullet' ? 1 + tungBonus(card('tungsten')) : 1);
+    dealt *= Math.min(1, armorPass(kind) + trait('armor') + (kind === 'bullet' && own && own.st && own.st.ap || 0) + (z.hotT > 0 && kind === 'bullet' ? COMBO.scorch : 0) + (own === PLAYER && kind === 'bullet' ? 0.15 * sk('ap') : 0)) * (kind === 'bullet' ? 1 + tungBonus(card('tungsten')) : 1);
     // armor teaches by feedback: a small half sign and a clink when a hit is blunted
     if (dealt < dmg * 0.75 && G.time > (G.clinkT || 0)){
       G.clinkT = G.time + 260;
@@ -4758,7 +4876,7 @@ function updateLookouts(dt){
 const rallyOn = () => G.rally.t > 0;
 function useRally(){
   if (G.rally.cd > 0) return false;
-  G.rally.t = rallyDur(); G.rally.cd = CFG.RALLY_CD; G.rally.wasReady = false;
+  G.rally.t = rallyDur() + (TW.some(t => t.T.support) ? gearSpec('medic') : 0); G.rally.cd = CFG.RALLY_CD; G.rally.wasReady = false;
   budPour();
   SFX.play('horn');
   for (const t of allTowers()) puff(t.x, t.y - 6, '#ffd34d', 3);
@@ -4900,7 +5018,7 @@ function evacuate(){
   const gain = medalsFor(S.runBest);
   if (!gain) return 0;
   const keep = { best: S.best, medals: S.medals + gain, cards: S.cards, stars: S.stars, tours: S.tours + 1, unlocks: S.unlocks, auto: S.auto, rec: S.rec, daily: S.daily, asc: S.asc, train: trainAfterEvac(),
-    tips: S.tips, set: S.set, muted: S.muted, speed: S.speed, buy: S.buy, rush: S.rush, yard: S.yard, road: S.road, parts: S.parts, budmo: S.budmo, rate: 0 };
+    tips: S.tips, set: S.set, muted: S.muted, speed: S.speed, buy: S.buy, rush: S.rush, yard: S.yard, road: S.road, gear: S.gear, parts: S.parts, budmo: S.budmo, rate: 0 };
   Store.data = Store.fresh(keep); Store.normalize();
   TW = []; MG.t = 0; mgStop();
   resetRuntime(); Store.save();
@@ -5021,7 +5139,7 @@ const Menu = {
       ['Zombies destroyed', fmt(R.kills)], ['Bosses destroyed', fmt(R.bosses)], ['Bunker overrun', fmt(R.falls || 0)],
       ['Coins earned', fmt(R.coins)], ['Medals held', fmt(S.medals)], ['Card levels', cards], ['Time in the field', fmtTime(R.play / 1000)],
       ...TRAIN_IDS.map(id => [TRAIN_STATS[id].name, 'level ' + S.train.lvl[id] + ' · +' + trainTxt(trainPct(id)) + '%']), ['Range drills finished', fmt(S.train.drills)], ['Best range drill', trainTxt(S.train.best) + ' XP'],
-      ['Emissions survived', fmt(R.emissions || 0)], ['Barricades torn down', fmt(R.bars || 0)], ['Plates used on repairs', fmt(R.steel || 0)], ['Gun parts found', fmt(S.parts.found)], ['Bike trips', fmt(S.yard.veh.runs)], ['Budmo', 'level ' + S.budmo.lvl], ['Vodka rallies', fmt(S.budmo.rallies)], ['Hangovers', fmt(S.budmo.hangovers)], ['Technician', 'level ' + S.parts.tech.lvl], ['Scrap collected', fmt(R.scrap || 0)], ['Steel plates made', fmt(S.yard.made.plate)], ['Fastener boxes made', fmt(S.yard.made.fast)],
+      ['Emissions survived', fmt(R.emissions || 0)], ['Barricades torn down', fmt(R.bars || 0)], ['Plates used on repairs', fmt(R.steel || 0)], ['Weapon upgrades', fmt(R.gear || 0)], ['Gun parts found', fmt(S.parts.found)], ['Bike trips', fmt(S.yard.veh.runs)], ['Budmo', 'level ' + S.budmo.lvl], ['Vodka rallies', fmt(S.budmo.rallies)], ['Hangovers', fmt(S.budmo.hangovers)], ['Technician', 'level ' + S.parts.tech.lvl], ['Scrap collected', fmt(R.scrap || 0)], ['Steel plates made', fmt(S.yard.made.plate)], ['Fastener boxes made', fmt(S.yard.made.fast)],
       ...BLD_IDS.map(id => [BLD[id].name, S.yard.bld[id].lvl ? 'stage ' + toRoman(S.yard.bld[id].lvl) + ' of ' + toRoman(BLD[id].stages.length) : 'ruined'])];
     $('recStats').innerHTML = rows.map(([k, v]) => `<div class="won-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   },
@@ -5962,6 +6080,7 @@ const YARD_POS = {
   range:    { x: -244, y: 556, s: 1.06, cx: -238, cy: 538, hw: 46, up: 36 },
   fire:     { x: -150, y: 356, s: 1,   cx: -150, cy: 346, hw: 26, up: 24 },
   road:     { x: -106, y: 520, s: 1,   cx: -106, cy: 512, hw: 32, up: 28 },
+  guns:     { x: -152, y: 306, s: 1,   cx: -150, cy: 298, hw: 19, up: 22 },
   bunker:   { x: 53,   y: 408, s: 1,   cx: 42,   cy: 360, hw: 46, up: 96 }
 };
 // a spot on a building's picture, given in shares of its width, so lights and smoke move and shrink with it
@@ -5971,7 +6090,7 @@ const YARD_ART = ['fuel', 'range', 'gener', 'fire', 'gate', 'pole', 'hedge', ...
 let yardCv = null, yctx = null, YSK = 1;
 const stockTier = (n, a, b) => n >= b ? 2 : n >= a ? 1 : n > 0 ? 0 : -1;
 const yardState = () => { const Y = S.yard; return [staticTheme, staticTier, themeCycle(G.wave), ...BLD_IDS.map(id => Y.bld[id].lvl + (Y.bld[id].t > 0 ? 'w' : '')), bikeHome() ? 1 : 0,
-  stockTier(Y.scrap, 60, 400), stockTier(Y.plates, 8, 40), stockTier(Y.fast, 10, 50), S.road.n ? barGrade() + 1 : 0, BRD.img ? 1 : 0, Y.veh.fuel > 0 && bldLvl('bike') >= 1 ? 1 : 0, trainOpen() ? 1 : 0, YSK].join('|'); };
+  stockTier(Y.scrap, 60, 400), stockTier(Y.plates, 8, 40), stockTier(Y.fast, 10, 50), S.road.n ? barGrade() + 1 : 0, BRD.img ? 1 : 0, gearOpen() ? ['rifle', 'gunner', 'sniper', 'grenadier'].map(gearMk).join('') + (TROOPS ? 1 : 0) : 0, Y.veh.fuel > 0 && bldLvl('bike') >= 1 ? 1 : 0, trainOpen() ? 1 : 0, YSK].join('|'); };
 const bikeHome = () => !S.yard.veh.mis && !G.bike;
 // trodden paths between the doors, wearing thin toward each end; the one to the bunker runs on under the front map
 const YARD_PATHS = [[-150, 372, -60, 402, 20, 388, 7], [-144, 360, -118, 318, -74, 282, 6.5], [-160, 360, -186, 316, -212, 280, 6.5], [-164, 372, -190, 420, -220, 450, 6.5], [-140, 374, -108, 420, -82, 444, 5], [-214, 452, -196, 500, -226, 536, 5]];
@@ -6013,6 +6132,7 @@ function buildYardCv(){
   if (trainOpen()) add(YARD_POS.range.y, () => put(c, 'range', YARD_POS.range.x, YARD_POS.range.y - 8, YARD_POS.range.s));
   { const P = YARD_POS.road; if (!BRD.img) barLoad();
     add(P.y, () => { if (S.road.n && BRD.img) barCell(c, barGrade(), 0, 0, P.x, P.y - 3, 1); else { put(c, 'hedge', P.x - 8, P.y, .8); put(c, 'plates1', P.x + 16, P.y + 1, .66); } }); }
+  if (gearOpen()) add(YARD_POS.guns.y, () => paintRack(c, YARD_POS.guns.x, YARD_POS.guns.y));
   if (Y.veh.fuel > 0 && lv('bike') >= 1) add(462, () => put(c, 'fuel', -34, 446, .7));
   add(276, () => put(c, 'gener', -140, 276, .8));
   add(226, () => put(c, 'pole', -166, 226, 1.05)); add(400, () => put(c, 'pole', -168, 424, 1.05));
@@ -6264,7 +6384,7 @@ function drawGrid(){
     ctx.strokeStyle = `rgba(255,214,90,${0.32 * pulse})`; ctx.lineWidth = 0.8; ctx.strokeRect(x + 2.5, y + 2.5, CELL - 5, CELL - 5);
   }
   ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(125,255,154,.55)'; ctx.lineWidth = 1.2;
-  for (const t of TW) if (t.T.support){ ctx.beginPath(); ctx.arc(t.x, t.y, t.T.aura, 0, 6.28); ctx.stroke(); }
+  for (const t of TW) if (t.T.support){ ctx.beginPath(); ctx.arc(t.x, t.y, auraR(), 0, 6.28); ctx.stroke(); }
   ctx.setLineDash([]);
   ctx.restore();
 }
@@ -6293,7 +6413,7 @@ function drawGhost(){
   ctx.save();
   ctx.fillStyle = ok ? 'rgba(255,214,90,.08)' : 'rgba(201,74,58,.08)'; ctx.strokeStyle = ok ? 'rgba(255,214,90,.6)' : 'rgba(201,74,58,.6)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(x, y, st.range, 0, 6.28); ctx.fill(); ctx.stroke();
-  if (T.support){ ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(125,255,154,.75)'; ctx.beginPath(); ctx.arc(x, y, T.aura, 0, 6.28); ctx.stroke(); ctx.setLineDash([]); }
+  if (T.support){ ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(125,255,154,.75)'; ctx.beginPath(); ctx.arc(x, y, auraR(), 0, 6.28); ctx.stroke(); ctx.setLineDash([]); }
   ctx.strokeStyle = ok ? '#ffd34d' : '#e2574a'; ctx.lineWidth = 1.5; ctx.strokeRect(h.c * CELL + 1.5, GY0 + h.r * CELL + 1.5, CELL - 3, CELL - 3);
   ctx.globalAlpha = ok ? 0.75 : 0.35;
   if (troopOn(T.sprite)) troopAt(T.sprite, T.weapon, x, y, 1, x > 200 ? -1 : 1, 0.12, 0, 0);
@@ -6309,7 +6429,7 @@ function drawSelection(){
   const t = s.t;
   ctx.fillStyle = 'rgba(255,214,90,.07)'; ctx.strokeStyle = 'rgba(255,214,90,.6)'; ctx.lineWidth = 1.5 / CAM.z;
   ctx.beginPath(); ctx.arc(t.x, t.y, t.st.range, 0, 6.28); ctx.fill(); ctx.stroke();
-  if (t.T.support){ ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(125,255,154,.7)'; ctx.beginPath(); ctx.arc(t.x, t.y, t.T.aura, 0, 6.28); ctx.stroke(); ctx.setLineDash([]); }
+  if (t.T.support){ ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(125,255,154,.7)'; ctx.beginPath(); ctx.arc(t.x, t.y, auraR(), 0, 6.28); ctx.stroke(); ctx.setLineDash([]); }
   // the awareness ring: where it starts tracking
   ctx.setLineDash([2, 5]); ctx.strokeStyle = 'rgba(255,214,90,.28)'; ctx.lineWidth = 1 / CAM.z;
   ctx.beginPath(); ctx.arc(t.x, t.y, t.st.range * AIM[t.type].aware + 20, 0, 6.28); ctx.stroke(); ctx.setLineDash([]);
@@ -6733,7 +6853,7 @@ const troopOn = n => !!TROOPS && Settings.port !== 'chibi' && !!TROOPS.men[n];
 const TROOP_SC = { gunner: 0.45, flamer: 0.44 };
 // a trooper at x, y; f: facing, la: aim in his own frame, back: recoil, part: see troopDraw. Returns the muzzle on the field
 function troopAt(n, w, x, y, s, f, la, back, part){
-  const T = troopSet(), M = T.men[n], U = T.guns[w], H = T.hands[M.glove], sc = (TROOP_SC[n] || 0.42) * s;
+  const T = troopSet(), M = T.men[n], U = TROOP_MK > 1 ? gunMk(T.guns[w], TROOP_MK) : T.guns[w], H = T.hands[M.glove], sc = (TROOP_SC[n] || 0.42) * s;
   la = Math.atan2(Math.sin(la), Math.cos(la));
   ctx.save(); ctx.translate(x, y); ctx.scale(sc * f, sc); ctx.translate(-32, -40);
   const m = troopDraw(ctx, M, U, H, troopSolve(M, U, H, la, back), part); ctx.restore();
@@ -6746,7 +6866,7 @@ function drawTroop(t, A, foc){
   let la = t.face < 0 ? Math.PI - t.aim : t.aim; la = Math.atan2(Math.sin(la), Math.cos(la));
   // relaxed: the gun sinks and drifts with his breath; aiming: held still, jumps with every shot
   la += t.lower * (A.lower + Math.sin(q * 1.1) * 0.035) - k * K[1] * (foc ? 1.5 : 1);
-  const m = troopAt(n, t.T.weapon, 0, 0, 1, t.face, la, k * K[0] * (foc ? 1.5 : 1), 0);
+  TROOP_MK = gearMk(t.type); const m = troopAt(n, t.T.weapon, 0, 0, 1, t.face, la, k * K[0] * (foc ? 1.5 : 1), 0); TROOP_MK = 1;
   t.mz = [t.x + m.x, t.y + m.y];
   ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.a); if (t.face < 0) ctx.scale(1, -1);
   muzzleFx(t, 0, foc);
@@ -6860,8 +6980,8 @@ function drawSoldier(t){
   const bob = Math.sin(G.time * 0.003 + t.ph) * 0.55 * t.lower;     // breathing while relaxed
   ctx.save(); ctx.translate(t.x - Math.cos(t.aim) * kb * 0.5, t.y - Math.sin(t.aim) * kb * 0.5 + bob + (G.hangT > 0 ? 1 : 0)); ctx.scale(b, b);
   if (G.rally.vodka && G.rally.t > 0) ctx.rotate(Math.sin(G.time * 0.004 + t.ph) * 0.09);
-  if (t.T.support){ ctx.strokeStyle = 'rgba(125,255,154,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 4, t.T.aura, 0, 6.28); ctx.stroke(); }
-  if (rigOn(t)){ drawRig(t, rigSet(t.T.sprite), A, foc, kb); ctx.restore(); return; }
+  if (t.T.support){ ctx.strokeStyle = 'rgba(125,255,154,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 4, auraR(), 0, 6.28); ctx.stroke(); }
+  if (rigOn(t)){ drawRig(t, gearRig(rigSet(t.T.sprite), gearMk(t.type)), A, foc, kb); ctx.restore(); return; }
   if (troopOn(t.T.sprite)){ drawTroop(t, A, foc); ctx.restore(); return; }
   t.mz = null;
   ctx.save(); if (t.face < 0) ctx.scale(-1, 1);
@@ -6890,6 +7010,7 @@ function drawTank(t){
   const foc = isFocus(t);
   if (t.recoil > 0) ctx.translate(-(foc ? 5 : 2.5) * t.recoil / 120, 0);
   ctx.drawImage(Tu.cv, -Tu.ax, -Tu.ay, Tu.w, Tu.h);
+  { const m = gearMk('tank'); if (m > 1) tankMk(Tu, m); }
   if (t.flash > 0){
     const mx = Tu.w - Tu.ax + 1, R = foc ? 7 : 4;
     ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.arc(mx + R * 0.6, 0, R, 0, 6.28); ctx.fill();
@@ -6911,7 +7032,7 @@ function drawZombie(z){
   if (z.face < 0) ctx.scale(-1, 1);
   if (z.crouch > 0) ctx.scale(1.12, 0.82);                                               // a leaper about to jump
   if (z.windT > 0 && !REDUCED){ const k = 1 + 0.16 * Math.sin((1 - z.windT / z.T.summon.wind) * Math.PI); ctx.scale(k, k); }
-  const u = z.walk / 6.2832; drawZed(Sp, z.hop ? '' : z.hurt > 60 ? 'hit' : 'base', z.moving ? Math.floor((u - Math.floor(u)) * ZED_N) : z.lunge > 0 ? 1 : 4);
+  const u = z.walk / 6.2832; drawZed(Sp, z.hop ? '' : z.iceT > G.time ? 'ice' : z.hurt > 60 ? 'hit' : 'base', z.moving ? Math.floor((u - Math.floor(u)) * ZED_N) : z.lunge > 0 ? 1 : 4);
   ctx.restore();
   if (z.slowT > 0){
     const r = z.T.r + 3, cy = z.y + z.T.r * 0.6;
@@ -7276,7 +7397,7 @@ function drawNight(){
   bikeBeam(hole);
   for (const p of G.fx) if (p.k === 'zap') hole(p.x2, p.y2, 26, .8 * p.life / p.max);
   if (VIEW.l < 0){
-    hole(YARD_POS.fire.x, YARD_POS.fire.y, 86, .95); hole(-228, 242, 72, S.yard.job ? .85 : .6); hole(-64, 232, 62, .6); hole(-228, 418, 70, bldLvl('shelter') ? .8 : .45); hole(-76, 428, 50, .6); hole(-240, 540, 54, .5); hole(-106, 512, 46, .5);
+    hole(YARD_POS.fire.x, YARD_POS.fire.y, 86, .95); hole(-228, 242, 72, S.yard.job ? .85 : .6); hole(-64, 232, 62, .6); hole(-228, 418, 70, bldLvl('shelter') ? .8 : .45); hole(-76, 428, 50, .6); hole(-240, 540, 54, .5); hole(-106, 512, 46, .5); if (gearOpen()) hole(-150, 298, 30, .5);
   }
   d.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCv, x0, y0, cw / NIGHT_K, ch / NIGHT_K);
@@ -7777,6 +7898,8 @@ const UI = {
       const up = buyBtn(() => levelUp(t, batchFor(t.L).n));
       Hold.on(up, n => levelMany(n * (S.buy === 10 ? 10 : 1), t));
       up.classList.add('wide'); act.appendChild(up);
+      const gw = mk('button', 'btn ghost sell gear-btn'); gw.hidden = !gearOpen(); gw.addEventListener('click', () => UI.openGear(t.type)); act.after(gw);
+      UI.upd.push(() => { const g = gearOf(t.type), x = `Weapon ${MK[gearMk(t.type) - 1]} · ` + (t.T.support ? `aura +${2 * g.d}%` : `damage ×${gearDmg(t.type).toFixed(2)}, rate +${pct(gearRate(t.type) - 1)}`); if (gw.textContent !== x) gw.textContent = x; });
       let arm = 0;
       const sell = mk('button', 'btn ghost sell');
       sell.addEventListener('click', () => {
@@ -8567,6 +8690,8 @@ const TIPS = [
     text: 'Zombies drop scrap now. Tap BASE: the forge turns it into steel plates and fasteners to rebuild the ruins.' },
   { id: 'road', when: () => roadOpen() && !S.road.n && canSteel(BAR_NEW[0]) && !$('yardBtn').hidden && !UI.screen && G.time > 12000, anchor: () => elAnchor($('yardBtn')),
     text: 'You have steel to spare. Tap BASE, then Barricades: put a barrier on the road and zombies have to break it down first.' },
+  { id: 'gear', when: () => gearOpen() && !S.rec.gear && S.yard.plates >= 12 && !$('yardBtn').hidden && !UI.screen && G.time > 16000, anchor: () => elAnchor($('yardBtn')),
+    text: 'The machine shop can work on the squad\'s weapons now. Tap BASE, then the Workshop, or tap any soldier.' },
   { id: 'rush', when: () => !S.rush && S.best >= 12 && !S.farm && TW.length >= 3 && G.waveTotal && G.waveKills >= G.waveTotal * 0.5 && G.waveAge <= G.rushBy && rushBlock() === null && !(G.boss && !G.boss.dead), anchor: () => elAnchor($('rushBtn'), true),
     text: 'Your squad is clearing waves fast. Turn on RUSH and the next wave rolls in while this one is still walking.' },
   { id: 'hold', when: () => S.rec.falls > 0 && S.farm, anchor: () => elAnchor($('modeBtn'), true),
@@ -8596,6 +8721,8 @@ const JOURNAL = [
   ['The light', () => bldLvl('tower') >= 3, 'The searchlight works. On the first night it found forty of them, standing in the dark, facing us. We leave it on now.'],
   ['The gate', () => S.road.n > 0, 'We welded a car door to a bed frame and stood it in the road. They hit it for a minute before one of them thought to be angry. I like that car door.'],
   ['No way through', () => S.road.n >= 3, 'Three walls now. The mechanic paints a line on each one after a bad night. He has asked for more paint.'],
+  ['The bench', () => UNIT_ORDER.some(t => gearMk(t) > 1), 'The mechanic took one rifle apart to see how it works, and put it back together so that it works better. Now there is a queue at his door.'],
+  ['Gold', () => UNIT_ORDER.some(t => gearMk(t) > 3), 'He gilded one. I asked him why. He said the zombies should know they are dealing with professionals.'],
   ['The harbor', () => S.best >= 31, 'Containers stacked to the sky, and something knocking inside one of them. We drew straws. Then we agreed we had heard nothing.'],
   ['Budmo', () => S.budmo && S.budmo.rallies > 0, 'Issued the ration. Morale is excellent. Aim is not.'],
   ['New neighbours', () => bldLvl('shelter') >= 3, 'Eleven people live in the cellar. One is a baker. I have never seen a squad volunteer for guard duty so fast.'],
@@ -8728,6 +8855,7 @@ Object.assign(UI, {
       if (id === 'range'){ if (!trainOpen()) return; SFX.play('open'); UI.showTraining(); return; }
       if (id === 'fire'){ UI.openJournal(); return; }
       if (id === 'road'){ UI.openRoad(); return; }
+      if (id === 'guns'){ if (gearOpen()) UI.openGear(); return; }
       UI.openBld(id); return;
     }
     if (UI.sheetKind) UI.closeSheet();
@@ -8745,7 +8873,7 @@ Object.assign(UI, {
       body.appendChild(ol);
       const pg = mk('div', 'yd-busy', '<span class="xpb"><i></i></span><small></small>'); body.appendChild(pg);
       const btn = buyBtn(() => startStage(id), 'raw'); btn.classList.add('wide'); body.appendChild(btn);
-      if (id === 'workshop') UI.forgeRow(body);
+      if (id === 'workshop'){ if (gearOpen()){ const w = buyBtn(() => { UI.openGear(); return true; }, 'raw'); w.classList.add('wide'); w.set('Better guns for every soldier', '<span>WEAPON WORKSHOP</span>', true); body.appendChild(w); } UI.forgeRow(body); if (gearOpen()) UI.furRow(body); }
       if (id === 'bike' && bikeLvl() >= 2) UI.bikeRow(body);
       if (id === 'tower') UI.cmdRow(body, 'look');
       UI.linkRows(body, id);
@@ -8840,6 +8968,36 @@ Object.assign(UI, {
       }
       UI.upd.push(() => { info.textContent = R.n ? `Mended with steel when nothing is biting, ${barMend()} plates for a full repair. In store: ${fmt(Y.plates)} plates, ${fmt(Y.fast)} fasteners, ${fmt(Y.scrap)} scrap.` : 'Zombies stop at a barricade and have to break it down while your squad shoots. The crew mends it with steel plates. It goes up where your soldiers shoot best, and you can slide it along the road afterwards.'; });
     }, true);
+  },
+  /* ---------- the weapon workshop ---------- */
+  openGear(focus){
+    SFX.play('open'); G.sel = null; const Y = S.yard;
+    UI.sheet('gear', 'Weapon workshop', false, body => {
+      const info = mk('p', 'note top'); body.appendChild(info);
+      UI.upd.push(() => { info.textContent = `In store: ${fmt(Y.plates)} plates, ${fmt(Y.fast)} fasteners. These upgrades stay when you evacuate.`; });
+      let to = null;
+      for (const t of UNIT_ORDER){
+        const r = UI.row(portSrc(t)); r.classList.add('gear-row'); const em = mk('small', 'gear-sp'); r.querySelector('.rt').appendChild(em); if (t === focus) to = r;
+        const act = mk('div', 'pt-act pt-two'), bd = buyBtn(() => gearUp(t, 'd'), 'raw'), br = buyBtn(() => gearUp(t, 'r'), 'raw'); act.append(bd, br); r.appendChild(act); body.appendChild(r);
+        Hold.on(bd, n => { let g = 0; while (g < Math.min(n, 2) && gearUp(t, 'd')) g++; return g; }); Hold.on(br, n => { let g = 0; while (g < Math.min(n, 2) && gearUp(t, 'r')) g++; return g; });
+        UI.upd.push(() => {
+          const g = gearOf(t), m = gearMk(t), med = t === 'medic', P = SPEC[t], need = GEAR.at[m - 1], full = med && g.r >= GEAR.reachMax, nm = `${UNITS[t].name} · ${MK[m - 1]}`;
+          if (r.nm.textContent !== nm) r.nm.textContent = nm; r.nm.dataset.mk = m;
+          r.sub.textContent = med ? `Aura +${2 * g.d}% stronger · reaches ${pct(gearReach() - 1)} farther` : `Damage ×${gearDmg(t).toFixed(gearDmg(t) < 10 ? 2 : 1)} · fire rate +${pct(gearRate(t) - 1)}`;
+          em.textContent = m > 1 ? `${P.name}: ${P.what(P.v[m - 2])}` : `Mk II with both at ${need}. ${P.name}: ${P.what(P.v[0])}`;
+          if (m > 1 && m < 4) em.textContent += `. ${MK[m]} at ${need}`;
+          const cd = gearCost('d', g.d), cr = gearCost('r', g.r);
+          bd.set(`${med ? 'Aura' : 'Damage'} ${g.d}`, `${ICON_PLATE}<span>${fmt(cd)}</span>`, Y.plates >= cd);
+          if (full) br.set(`Reach ${g.r}`, null, false, true); else br.set(`${med ? 'Reach' : 'Rate'} ${g.r}`, `${ICON_BOLT}<span>${fmt(cr)}</span>`, Y.fast >= cr);
+        });
+      }
+      UI.furRow(body);
+      if (to){ to.classList.add('on'); requestAnimationFrame(() => { body.scrollTop = Math.max(0, to.offsetTop - body.offsetTop - 6); }); }
+    });
+  },
+  furRow(body){
+    const Y = S.yard, r = UI.row(imgOf('yd_forge', forgeArt)), b = buyBtn(furUp, 'raw'); r.appendChild(b); body.appendChild(r);
+    UI.upd.push(() => { const L = Y.fur || 0, c = furCost(L); r.nm.textContent = `Furnace · level ${L}`; r.sub.textContent = `The forge works ${L ? L * 10 + '% → ' : ''}${(L + 1) * 10}% faster`; b.set('Bigger', `${ICON_SCRAP}<span>${fmt(c)}</span>`, Y.scrap >= c); });
   },
   openJournal(){
     SFX.play('open'); G.sel = null;

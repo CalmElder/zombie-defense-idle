@@ -297,13 +297,19 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 #sheet.open{ opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-duration: 220ms, 220ms, 0s; transition-delay: 0s; }
 /* the soldier panel is only as tall as its contents, so more of the field shows */
 #sheet.fit{ --sa: var(--pa); height: auto; max-height: calc(318*var(--u)); }
-#sheet.fit .sh-body{ flex: none; gap: calc(7*var(--u)); padding-bottom: calc(10*var(--u)); }
+#sheet.fit .sh-body{ flex: 0 1 auto; gap: calc(7*var(--u)); padding-bottom: calc(10*var(--u)); }
 #sheet.fit .sh-head{ margin-bottom: calc(6*var(--u)); padding-top: calc(7*var(--u)); padding-bottom: calc(6*var(--u)); }
 #sheet.fit .tw-top img{ width: calc(48*var(--u)); height: calc(48*var(--u)); }
 #sheet.fit .tw-meta b{ font-size: calc(14*var(--u)); }
 #sheet.fit .stats div{ padding: calc(3*var(--u)) calc(7*var(--u)); }
 #sheet.fit .stats dd{ font-size: calc(13*var(--u)); }
 #sheet.fit .buy.wide{ height: calc(42*var(--u)); }
+#sheet .sh-body > *{ flex-shrink: 0; }
+#sheet .sh-body > .buy.wide{ flex: none; width: 100%; }
+#sheet .row > .sell{ min-height: calc(36*var(--u)); }
+#sheet .bar-fix{ width: 100%; max-width: none; height: calc(38*var(--u)); }
+/* more below: the last line fades out */
+#sheet.more .sh-body{ -webkit-mask-image: linear-gradient(#000 calc(100% - 30*var(--u)), rgba(0,0,0,.12)); mask-image: linear-gradient(#000 calc(100% - 30*var(--u)), rgba(0,0,0,.12)); }
 #sheet .sh-body, #sheet .sh-head{ text-shadow: 0 1px 2px rgba(0,0,0,calc(1 - var(--sa))); }
 #sheet.fit .stats div{ background: rgba(0,0,0,calc(var(--sa) * .45)); }
 .sh-head{ display: flex; align-items: center; gap: calc(8*var(--u)); padding: calc(9*var(--u)) calc(12*var(--u)) calc(8*var(--u));
@@ -852,7 +858,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 4.7 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 4.8 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -4222,7 +4228,7 @@ function bikeFar(B){
   return far;
 }
 
-const barIcon = k => svgDoc(64, 64, artPic('bar_ic' + k, 2, 8, 60, 50));
+const barIcon = (k, g = 0) => svgDoc(64, 64, artPic(k ? 'bar_ic1' : 'bar_g' + g, 2, 8, 60, 50));
 /* ---------- drawing ---------- */
 const BRD = { img: null, busy: false };
 function barLoad(){ if (BRD.img || BRD.busy) return; BRD.busy = true; loadImg(BAR_ART.src).then(i => { BRD.img = i; yardKey = ''; }).catch(() => {}); }
@@ -5397,7 +5403,7 @@ const ART = {
 
 Object.assign(ART, { coil_h0: [44,22,20,15,'@@coil_h0.webp@@'], coil_v0: [22,50,9,29,'@@coil_v0.webp@@'], coil_h1: [44,22,20,15,'@@coil_h1.webp@@'], coil_v1: [22,50,9,29,'@@coil_v1.webp@@'], coil_h2: [44,22,20,15,'@@coil_h2.webp@@'], coil_v2: [22,50,9,29,'@@coil_v2.webp@@'] });
 const BIKE_ART = {"n":24,"w":46,"h":42,"ax":23,"ay":28,"px":4,"seat":[[-1.0,-10.39],[0.38,-10.45],[1.73,-10.26],[2.97,-9.84],[4.0,-9.23],[4.76,-8.46],[5.2,-7.58],[5.28,-6.66],[5.0,-5.75],[4.38,-4.92],[3.47,-4.23],[2.31,-3.72],[1.0,-3.43],[-0.38,-3.38],[-1.73,-3.56],[-2.97,-3.98],[-4.0,-4.59],[-4.76,-5.36],[-5.2,-6.24],[-5.28,-7.17],[-5.0,-8.07],[-4.38,-8.9],[-3.47,-9.59],[-2.31,-10.1]],"a0":"@@patrol_turn0.webp@@","a1":"@@patrol_turn1.webp@@","a2":"@@patrol_turn2.webp@@","p":"@@patrol_plating.webp@@","m0":"@@patrol_mask0.webp@@","m1":"@@patrol_mask1.webp@@"};
-Object.assign(ART, { bar_ic0: [41.5,18.25,0,0,'@@bar_ic0.webp@@'], bar_ic1: [39.5,18.0,0,0,'@@bar_ic1.webp@@'] });
+Object.assign(ART, { bar_g0: [43.25,18.0,0,0,'@@bar_g0.webp@@'], bar_g1: [41.0,17.75,0,0,'@@bar_g1.webp@@'], bar_g2: [51.5,22.75,0,0,'@@bar_g2.webp@@'], bar_ic1: [39.5,18.0,0,0,'@@bar_ic1.webp@@'] });
 const BAR_ART = {"w":54,"h":46,"ax":27,"ay":29,"px":4,"cols":8,"src":"@@road_barricades.webp@@"};
 const IMG = {};
 const artLoad = names => Promise.all(names.map(n => IMG[n] ? IMG[n] : ART[n] ? loadImg(ART[n][4]).then(i => (IMG[n] = i)) : null));
@@ -7721,7 +7727,8 @@ const UI = {
     $('navSquad').classList.remove('on'); $('navCmd').classList.remove('on');
   },
   toggleSheet(kind){ if (UI.sheetKind === kind) UI.closeSheet(); else kind === 'squad' ? UI.showSquad() : kind === 'orders' ? UI.showOrders() : UI.showCommand(); },
-  refresh(){ for (const f of UI.upd) f(); },
+  refresh(){ for (const f of UI.upd) f(); if (UI.sheetKind) UI.sheetMore(); },
+  sheetMore(){ const b = $('shBody'); $('sheet').classList.toggle('more', b.scrollHeight - b.clientHeight - b.scrollTop > 6); },
 
   row(imgSrc, onRow){
     const r = mk('div', 'row' + (onRow ? ' tap' : ''));
@@ -8816,17 +8823,19 @@ Object.assign(UI, {
           r.classList.toggle('on', !!(G.sel && G.sel.bar === b));
         });
       });
-      if (R.n < BAR.max){ const c = BAR_NEW[R.n], nb = buyBtn(() => { if (!barBuild()) return false; const b = R.bars[R.n - 1]; UI.setBase(false); UI.openRoad(b); return true; }, 'raw'); nb.classList.add('wide'); body.appendChild(nb); UI.upd.push(() => nb.set(R.n ? 'Build another one' : 'Build a barricade', cost(c), canSteel(c))); }
       if (R.n){
-        const lr = UI.row(imgOf('i_barl', () => barIcon(0))), lb = buyBtn(barLevel, 'raw'); lr.appendChild(lb); body.appendChild(lr); Hold.on(lb, n => { let g = 0; while (g < Math.min(n, 1) && barLevel()) g++; return g; });
+        const pic = g => imgOf('i_barl' + g, () => barIcon(0, g)), lr = UI.row(pic(barGrade())), lb = buyBtn(barLevel, 'raw'); lr.appendChild(lb); body.appendChild(lr); Hold.on(lb, n => { let g = 0; while (g < Math.min(n, 1) && barLevel()) g++; return g; });
         const sr = UI.row(imgOf('i_bars', () => barIcon(1))), sb = buyBtn(barSpikes, 'raw'); sr.appendChild(sb); body.appendChild(sr);
         UI.upd.push(() => {
           const L = R.lvl, c = barLvlCost(L), g = barGrade(), q = v => Math.round(v * 100) + '%';
-          lr.nm.textContent = `${BAR_NAME[g]} · level ${L}`; lr.sub.textContent = `Health ${q(barShare(L))} → ${q(barShare(L + 1))} of the bunker's${g < 2 ? `. ${BAR_NAME[g + 1].split(' ')[0]} at level ${g ? BAR.armourAt : BAR.steelAt}` : ''}`; lb.set('Stronger', cost(c), canSteel(c));
+          lr.nm.textContent = `${BAR_NAME[g]} · level ${L}`; lr.sub.textContent = `Health ${q(barShare(L))} → ${q(barShare(L + 1))} of the bunker's${g < 2 ? `. ${BAR_NAME[g + 1].split(' ')[0]} at level ${g ? BAR.armourAt : BAR.steelAt}` : ''}`; lb.set('Stronger', cost(c), canSteel(c)); if (lr.pg !== g){ lr.pg = g; lr.querySelector('img').src = pic(g); }
           const sc = spikeCost(R.spk), mx = R.spk >= BAR.spikeMax; sr.nm.textContent = `Spikes · level ${R.spk}`; sr.sub.textContent = `Each bite costs a zombie ${R.spk ? Math.round(spikeCut() * 100) + '% → ' : ''}${mx ? '' : Math.round(spikeCut(R.spk + 1) * 100) + '%'} of a walker's health`;
           if (mx) sb.set('Maxed', null, false, true); else sb.set(R.spk ? 'Sharpen' : 'Weld on', `${ICON_SCRAP}<span>${sc}</span>`, Y.scrap >= sc);
         });
-        const fx = mk('button', 'btn ghost sell'); fx.style.width = '100%'; fx.addEventListener('click', () => { R.fix = !R.fix; SFX.play('ui'); UI.refresh(); Store.save(); }); body.appendChild(fx);
+      }
+      if (R.n < BAR.max){ const c = BAR_NEW[R.n], nb = buyBtn(() => { if (!barBuild()) return false; const b = R.bars[R.n - 1]; UI.setBase(false); UI.openRoad(b); return true; }, 'raw'); nb.classList.add('wide'); body.appendChild(nb); UI.upd.push(() => nb.set(R.n ? 'Build another one' : 'Build a barricade', cost(c), canSteel(c))); }
+      if (R.n){
+        const fx = mk('button', 'btn ghost sell bar-fix'); fx.addEventListener('click', () => { R.fix = !R.fix; SFX.play('ui'); UI.refresh(); Store.save(); }); body.appendChild(fx);
         UI.upd.push(() => { fx.textContent = R.fix ? 'REPAIRS: ON' : 'REPAIRS: OFF'; fx.setAttribute('aria-pressed', String(R.fix)); });
       }
       UI.upd.push(() => { info.textContent = R.n ? `Mended with steel when nothing is biting, ${barMend()} plates for a full repair. In store: ${fmt(Y.plates)} plates, ${fmt(Y.fast)} fasteners, ${fmt(Y.scrap)} scrap.` : 'Zombies stop at a barricade and have to break it down while your squad shoots. The crew mends it with steel plates. It goes up where your soldiers shoot best, and you can slide it along the road afterwards.'; });
@@ -8844,19 +8853,22 @@ Object.assign(UI, {
 
   /* ---------- the bottom panel can be pulled down to close it ---------- */
   initSheetDrag(){
-    const sh = $('sheet'), hd = sh.querySelector('.sh-head'); let id = null, y0 = 0, dy = 0, log = [];
+    const sh = $('sheet'), hd = sh.querySelector('.sh-head'); let id = null, y0 = 0, dy = 0, log = [], st0 = 0; const sb = $('shBody');
+    sb.addEventListener('scroll', () => UI.sheetMore(), { passive: true });
     const done = () => { id = null; sh.classList.remove('dragging'); };
-    hd.addEventListener('pointerdown', e => { if (id !== null || e.target.closest('button')) return; id = e.pointerId; y0 = e.clientY; dy = 0; log = [[e.timeStamp, 0]]; hd.setPointerCapture(id); sh.classList.add('dragging'); });
+    hd.addEventListener('pointerdown', e => { if (id !== null || e.target.closest('button')) return; id = e.pointerId; y0 = e.clientY; dy = 0; st0 = sb.scrollTop; log = [[e.timeStamp, 0]]; hd.setPointerCapture(id); sh.classList.add('dragging'); });
     hd.addEventListener('pointermove', e => {
       if (e.pointerId !== id) return;
-      dy = e.clientY - y0; const y = dy > 0 ? dy : dy * .14;           // up is against the stop: it gives a little
+      dy = e.clientY - y0; const room = sb.scrollHeight - sb.clientHeight, want = st0 - dy;
+      if (room > 2) sb.scrollTop = clamp(want, 0, room);
+      const y = room > 2 ? (want < 0 ? -want : want > room ? (room - want) * .14 : 0) : dy > 0 ? dy : dy * .14;           // up is against the stop: it gives a little
       sh.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
       log.push([e.timeStamp, dy]); while (log.length > 2 && e.timeStamp - log[0][0] > 90) log.shift();
     });
     const up = e => {
       if (e.pointerId !== id) return;
       const dt = e.timeStamp - log[0][0], v = dt > 8 ? (dy - log[0][1]) / dt : 0; done();
-      if (e.type === 'pointerup' && dy > 6 && (v > 0.11 || dy > sh.offsetHeight * .4)){
+      if (e.type === 'pointerup' && dy > 6 && st0 < 2 && (v > 0.11 || dy > sh.offsetHeight * .4)){
         SFX.play('back'); sh.classList.add('thrown'); sh.style.transform = `translate3d(0,${sh.offsetHeight + 12}px,0)`;
         setTimeout(() => { UI.closeSheet(); sh.style.transform = ''; requestAnimationFrame(() => sh.classList.remove('thrown')); }, 190);
       } else sh.style.transform = '';

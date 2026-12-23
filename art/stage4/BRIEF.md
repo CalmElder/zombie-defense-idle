@@ -1,5 +1,7 @@
 # Stage IV buildings: picture brief
 
+> **Done.** All four were made with Gemini (Nano Banana 3) on 23 December 2026 and are in the game since version 5.0. The brief stays here as a recipe for the next set.
+
 For **Google Antigravity** (or Gemini, by hand). Written by Claude, who builds the pictures into the game afterwards.
 
 ## The job

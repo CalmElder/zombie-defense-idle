@@ -121,7 +121,7 @@ Deliver these as **images plus a short CSS suggestion**. Claude wires them in.
 6. **Theme header art:** one per theme, 800 × 220 (it covers the 0–110 sky band at 2×).
    - Keep the **bottom 20 px plain**, where it meets the wall, and the **top 75 px calm**, where the HUD sits.
 7. **Banner background:** a horizontal torn-tape or stencil strip, 800 × 120, transparent ends.
-8. **Base page building art:** currently 16 Gemini paintings (4 buildings × 4 stages), 480 × 320 each. These can be refined in the same style.
+8. **Base page building art:** currently 20 Gemini paintings (4 buildings, from ruin to stage IV), 480 × 320 each. These can be refined in the same style.
 
 ### 2.6 Never change (UI)
 - Element ids, class names, the 400 × 720 stage and the `--u` scaling.
@@ -271,11 +271,13 @@ Generate several characters in one **2 × 2 grid of square panels with thin dark
 ## 4. Painted art already in the game (made with Gemini)
 | Set | Size | Where it shows |
 |---|---|---|
-| Base buildings: Workshop, Watchtower, Shelter, Sidecar bike × 4 stages | 480 × 320 WebP | Base page; motor pool icon |
+| Base buildings: Workshop, Watchtower, Shelter, Sidecar bike, ruin to stage IV | 480 × 320 WebP | Base page; motor pool icon |
 | Soldier portraits, **gritty** (8 + Bertha's card pose) | 256 × 256 WebP, transparent | Armory cards, Squad list, soldier panel, BUILD bar, command icons |
 | Soldier portraits, **chibi** (8) | 256 × 256 WebP, transparent | The same places, when "Soldier style: Chibi" is chosen |
 
 **Size in the base.** A soldier there stands 22 logical px tall, so one metre is about 12.6 px. A building is scaled by what is painted in it: garage door 2.8 m, bunker door just over a man, railings chest high, and the sidecar bike as long as the one that drives on the road. The sizes are in `YARD_POS` in `src/game.html`.
+
+**A new stage of an existing building:** give the generator the last stage on a magenta canvas and ask it to *edit* that picture, one building per request. Position, angle and scale then stay the same and the new picture can be laid over the old one. `art/stage4/BRIEF.md` has the prompts that worked on the first try, `art/stage4/check.py` measures the result, `tools/paintings/stage4_cut.py` cuts it out and lines it up.
 
 **The pipeline that works:**
 1. Ask for a 2 × 2 grid with a magenta background.

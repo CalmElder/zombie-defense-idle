@@ -317,9 +317,9 @@ static void rider(hit*h, v3 p){ // sits astride, hands on the bar. p: hip point
   U(h,(len(V(sqrtf((q.x-.2f)*(q.x-.2f)+q.z*q.z)-2.0f,(q.y-7.9f)*1.1f,0))-.8f)*.9f,SCARF); { float w=.55f*sinf(q.x*1.1f+Bspin*6); U(h,rbox(sub(q,V(-4.6f,8.4f+w*.6f+.12f*(q.x+4),1.2f+w)),2.8f,.75f,.28f,.2f)*.75f,SCARF); }
   for(int k=-1;k<2;k+=2){ v3 a=V(.5f,8.0f,k*3.4f), b=V(4.4f,5.9f,k*4.9f), c=V(8.4f,5.7f,k*4.0f); U(h,ell(sub(p,a),1.75f,1.7f,1.6f),CAMO); U(h,mn(cap2(p,a,b,1.5f,1.3f),cap2(p,b,V(7.4f,5.75f,k*4.2f),1.3f,1.05f)),CAMO); U(h,cap2(p,V(6.6f,5.8f,k*4.4f),V(7.5f,5.75f,k*4.2f),1.25f,1.3f),GLOVE); U(h,ell(sub(p,c),1.25f,1.15f,1.35f),GLOVE);
     v3 q1=V(.4f,.4f,k*2.0f), r=V(5.6f,-.4f,k*3.3f), t=V(3.4f,-5.6f,k*3.5f); U(h,mn(cap2(p,q1,r,2.0f,1.6f),cap2(p,r,t,1.55f,1.2f)),CAMO); U(h,cap2(p,V(4.1f,-4.1f,k*3.45f),V(3.3f,-6.0f,k*3.5f),1.4f,1.3f),LEATHER); U(h,mx(ell(sub(p,V(4.2f,-6.8f,k*3.5f)),2.3f,1.15f,1.15f),-(p.y+7.6f)),LEATHER); } }
-static hit sc_bike(v3 p0){ hit h={1e9,0}; int pl=VAR&1; Bspin=((VAR>>1)&3)*(PI/12); Bfront=(VAR>>3)&1; float ph=Bspin;
+static hit sc_bike(v3 p0){ hit h={1e9,0}; int war=(VAR>>4)&1, pl=(VAR&1)&&!war; Bspin=((VAR>>1)&3)*(PI/12); Bfront=(VAR>>3)&1; float ph=Bspin;
   v3 q=V(p0.x,p0.y,p0.z-5.0f); // pivot halfway between bike and sidecar
-  { float b=box(sub(q,V(-.5f,11,-6)),18,13,13); if(b>6){ h.d=b-1; return h; } }
+  { float b=box(sub(q,V(war?1.5f:-.5f,11,-6)),war?20:18,13,13); if(b>6){ h.d=b-1; return h; } }
   float R=4.5f;
   bwheel(&h,sub(q,V(-9.4f,R,0)),R,ph); 
   // front end: fork, turned bar, fender, headlamp
@@ -348,6 +348,17 @@ static hit sc_bike(v3 p0){ hit h={1e9,0}; int pl=VAR&1; Bspin=((VAR>>1)&3)*(PI/1
     if(pl){ { v3 g=rz(sub(s,V(8.0f,10.6f,0)),.32f); float d=rbox(g,.38f,3.2f,4.4f,.25f); U(&h,d,PLATEM); for(int j=-1;j<2;j+=2) for(int k=-1;k<2;k+=2) U(&h,len(sub(g,V(.45f,j*2.3f,k*3.4f)))-.42f,STEEL); }
       U(&h,rbox(sub(s,V(-1.0f,6.9f,5.1f)),5.4f,2.3f,.35f,.2f),PLATEM); U(&h,rbox(sub(s,V(3.2f,6.9f,-5.0f)),2.6f,2.3f,.35f,.2f),PLATEM);
       for(int k=-1;k<2;k+=2){ v3 g=sub(q,V(5.4f,6.8f,k*4.6f)); g=ry(g,k*.35f); U(&h,rbox(rz(g,.18f),.32f,3.2f,1.7f,.2f),PLATEM); } } }
+  if(war){ // stage IV: a ram in front of wheel and sidecar, a high shield with a slit, plates bolted all round
+    v3 s=sub(q,V(0,0,BSEAT_Z));
+    for(int k=-1;k<2;k+=2){ v3 g=sub(q,V(16.7f,3.5f,-5.4f+k*4.7f)); g=ry(g,-k*.30f); v3 u=rz(g,-.22f); float d=rbox(u,.45f,2.9f,5.1f,.2f); U(&h,d*.9f,RUST); U(&h,rbox(sub(u,V(.1f,2.7f,0)),.75f,.42f,5.1f,.15f),PLATEM); U(&h,rbox(sub(u,V(.1f,-2.6f,0)),.8f,.45f,5.1f,.15f),STEEL);
+      for(int j=-1;j<2;j+=2) U(&h,len(sub(u,V(.5f,.2f,j*2.9f)))-.5f,STEEL); }
+    U(&h,cap2(q,V(17.6f,3.0f,-5.4f),V(20.6f,2.4f,-5.4f),1.25f,.45f),STEEL); U(&h,cap2(q,V(16.2f,3.0f,2.6f),V(18.9f,2.4f,3.2f),1.15f,.45f),STEEL); U(&h,cap2(q,V(16.2f,3.0f,-13.4f),V(18.9f,2.4f,-14.0f),1.15f,.45f),STEEL);
+    U(&h,cap(q,V(15.8f,3.4f,-1.8f),V(5.0f,4.2f,-1.8f),.6f),STEEL); U(&h,cap(q,V(15.8f,3.4f,-10.2f),V(8.0f,4.6f,-10.2f),.6f),STEEL);
+    { v3 g=rz(sub(s,V(8.2f,11.6f,0)),.30f); float d=rbox(g,.42f,4.4f,4.9f,.25f); d=mx(d,-box(sub(g,V(0,1.7f,0)),2,.65f,2.6f)); d=mx(d,(fabsf(g.z)+g.y*.75f-6.9f)*.8f); U(&h,d,OLIVE); for(int j=-1;j<2;j+=2) for(int k=-1;k<2;k+=2) U(&h,len(sub(g,V(.5f,j*2.6f-.6f,k*3.7f)))-.45f,STEEL); U(&h,rbox(sub(g,V(.45f,-2.4f,1.6f)),.2f,1.4f,2.0f,.1f),RUST); }
+    { float d=rbox(sub(s,V(-1.2f,6.6f,5.2f)),6.2f,2.8f,.38f,.2f); U(&h,d,PLATEM); U(&h,rbox(sub(s,V(-5.0f,6.8f,5.6f)),1.8f,2.2f,.25f,.1f),RUST); for(int i=0;i<4;i++) for(int j=-1;j<2;j+=2) U(&h,len(sub(s,V(-6.4f+i*3.5f,6.6f+j*2.1f,5.7f)))-.36f,STEEL); }
+    { float d=rbox(sub(s,V(4.4f,6.6f,-5.0f)),3.6f,2.7f,.38f,.2f); U(&h,d,PLATEM); for(int i=0;i<3;i++) for(int j=-1;j<2;j+=2) U(&h,len(sub(s,V(1.9f+i*2.5f,6.6f+j*2.0f,-5.5f)))-.36f,STEEL); U(&h,rbox(sub(s,V(-8.6f,7.0f,-3.6f)),1.7f,2.0f,1.3f,.3f),OLIVE); }
+    for(int k=-1;k<2;k+=2){ v3 g=sub(q,V(5.6f,7.0f,k*4.7f)); g=ry(g,k*.35f); v3 u=rz(g,.18f); U(&h,rbox(u,.36f,3.9f,2.0f,.2f),k>0?RUST:PLATEM); U(&h,len(sub(u,V(.5f,2.7f,0)))-.4f,STEEL); U(&h,len(sub(u,V(.5f,-2.7f,0)))-.4f,STEEL); }
+    U(&h,rbox(sub(q,V(-11.6f,8.2f,3.6f)),1.9f,2.3f,.9f,.35f),OLIVE); U(&h,mx(fabsf(rbox(sub(q,V(-11.6f,8.2f,3.6f)),1.9f,2.3f,.9f,.35f)-.05f)-.13f,fabsf(q.y-8.2f)-.3f),LEATHER); }
   if(Bfront){ v3 w=ry(p0,G_yaw); h.d=mx(h.d,Bgz-w.z); }
   return h; }
 

@@ -864,7 +864,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 4.9 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 5.0 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -974,7 +974,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       </div>
       <div class="won-group"><h3>Training</h3>
         <p class="won-p">From wave <b>5</b> the commander trains too. <b>TRAIN</b> holds three skills: Marksmanship (+1% soldier damage a level), Fire Discipline (+0.5% soldier fire rate a level, up to +50%) and Fortification (+1% bunker health a level).</p>
-        <p class="won-p">The skill you pick improves slowly all the time, even while you are away, for up to 12 hours. Tap another skill to switch.</p>
+        <p class="won-p">The skill you pick improves slowly all the time, even while you are away, for up to 12 hours (24 with the Settlement). Tap another skill to switch.</p>
         <p class="won-p"><b>Range Drill.</b> For <b>45</b> seconds, shoot cardboard zombies as they pop up. It trains Marksmanship far faster. A center hit pays double. Each hit in a row raises the combo up to <b>×3</b> and makes the targets quicker. A miss, or a target that drops before you hit it, breaks the combo.</p>
         <p class="won-p">The war doesn't stop for a drill. The squad keeps fighting and earning while your gun only guards the door, and the top bar warns you if the bunker is in trouble. Tap Return at any time; you keep the XP you earned.</p>
         <p class="won-p"><b>Evacuating</b> resets training levels. A skill at level <b>10</b> or higher keeps a quarter of its levels for good, and what it keeps adds up tour after tour.</p>
@@ -998,7 +998,8 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
         <p class="won-p">The <b>bench forge</b> works on its own, also while you are away: <b>10</b> scrap make a steel plate, <b>4</b> scrap a box of fasteners. AUTO makes whatever the next rebuild needs. Traders pay little for plates, so selling them is a last resort.</p>
         <p class="won-p"><b>Emissions.</b> From wave <b>20</b>, every 7 to 12 minutes the sky turns red. Sirens give you 12 seconds, then the storm hits for 30: zombies run 35% faster and bite 30% harder, and soldiers and lookouts out in the open fire 30% slower. Your gun, inside the bunker, keeps full strength, and zombies killed in the storm drop double scrap.</p>
         <p class="won-p">The <b>Shelter</b> (opens at wave 20) is the answer: the cellar halves the squad's penalty, the blast door ends it and adds bunker health, and once survivors move into the bunks they raise what you earn while away and search the wreckage for scrap after every storm.</p>
-        <p class="won-p">Plates and fasteners rebuild the ruins in three stages each. The <b>Workshop</b> speeds up the forge, cuts every coin price by 8% and finds more scrap. The <b>Watchtower</b> gives soldiers range, lookouts punch and, at the top, the whole squad more damage. Building a stage takes a few minutes. Everything in the base stays when you evacuate.</p>
+        <p class="won-p">Plates and fasteners rebuild the ruins in four stages each. The <b>Workshop</b> speeds up the forge, cuts every coin price by 8% and finds more scrap. The <b>Watchtower</b> gives soldiers range, lookouts punch and, at the top, the whole squad more damage. Building a stage takes a few minutes, the last one half an hour. Everything in the base stays when you evacuate.</p>
+        <p class="won-p"><b>Stage IV.</b> The <b>Foundry</b> pours two pieces at a time. The heavy rifle in the <b>Steel tower</b> fires every 8 seconds at the toughest zombie on the road, through armour and shields. The <b>Settlement</b> keeps everything going for 24 hours while you are away. The <b>War machine</b> has a twin gun and a ram.</p>
         <p class="won-p">The <b>bunker</b> itself is rebuilt as you raise Fortify Bunker: concrete at level <b>5</b>, steel plates at <b>15</b>, armour and lamps at <b>30</b>. Six sandbag nests on its roof wait for your <b>Lookouts</b>. The <b>journal</b> by the fire fills up as the war goes on.</p>
       </div>
       <div class="won-group"><h3>Weapon workshop</h3>
@@ -1034,7 +1035,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
         <p class="won-p">Effects with a natural limit (cheaper prices, range, cooldowns, armor piercing) keep growing past their first stars, just more slowly, so every level still counts.</p>
       </div>
       <div class="won-group"><h3>Away from the front</h3>
-        <p class="won-p">Close the game and the squad keeps earning at 30% of your live rate, for up to 12 hours. The Supply Line card raises that.</p>
+        <p class="won-p">Close the game and the squad keeps earning at 30% of your live rate, for up to 12 hours, or 24 with the Settlement. The Supply Line card raises that.</p>
       </div>
     </div>
     <div class="won-actions"><button class="won-btn" data-done>Done</button></div>
@@ -2941,25 +2942,29 @@ const BLD = {
     stages: [
       { name: 'Clear the rubble',  p: 12,  f: 15,  ms: 90000,  what: 'The forge works 50% faster.' },
       { name: 'Roof and walls',    p: 50,  f: 50,  ms: 240000, what: 'Everything bought with coins costs 8% less.' },
-      { name: 'Machine shop',      p: 150, f: 120, ms: 600000, what: 'The forge works twice as fast again, and zombies drop 25% more scrap.' }
+      { name: 'Machine shop',      p: 150, f: 120, ms: 600000, what: 'The forge works twice as fast again, and zombies drop 25% more scrap.' },
+      { name: 'Foundry',           p: 600, f: 450, ms: 1800000, what: 'The forge pours two pieces at a time, for the scrap of one.' }
     ] },
   tower: { name: 'Watchtower', blurb: 'A timber tower that came down across the road. Rebuilt, it watches for the squad.',
     stages: [
       { name: 'Raise the frame',   p: 15,  f: 20,  ms: 90000,  what: 'Soldiers see 5% farther.' },
       { name: 'Platform and roof', p: 60,  f: 50,  ms: 240000, what: 'Lookouts hit 50% harder.' },
-      { name: 'Searchlight',       p: 180, f: 140, ms: 600000, what: 'Soldiers deal 10% more damage.' }
+      { name: 'Searchlight',       p: 180, f: 140, ms: 600000, what: 'Soldiers deal 10% more damage.' },
+      { name: 'Steel tower',       p: 650, f: 500, ms: 1800000, what: 'A heavy rifle: every 8 seconds one shot at the toughest zombie on the road, worth 6 seconds of fire from the whole squad. It goes through armour and shields.' }
     ] },
   shelter: { name: 'Shelter', open: 20, blurb: 'A caved-in cellar beside the bunker. Dug out, the squad rides out emissions in it.',
     stages: [
       { name: 'Dig out the cellar', p: 20,  f: 25,  ms: 120000, what: 'Emissions slow the squad half as much.' },
       { name: 'Blast door',         p: 70,  f: 60,  ms: 300000, what: 'Emissions no longer slow the squad, and the bunker has 10% more health.' },
-      { name: 'Bunks',              p: 200, f: 160, ms: 720000, what: 'Survivors move in. The squad earns 20% more while you are away, and after every emission they search the wreckage for scrap.' }
+      { name: 'Bunks',              p: 200, f: 160, ms: 720000, what: 'Survivors move in. The squad earns 20% more while you are away, and after every emission they search the wreckage for scrap.' },
+      { name: 'Settlement',        p: 700, f: 550, ms: 1800000, what: 'People take turns through the night. Everything that goes on while you are away goes on for 24 hours, not 12.' }
     ] },
   bike: { name: 'Sidecar bike', open: 30, blurb: 'A sidecar motorbike rusting in the ditch. Rebuilt, it fetches scrap and rides the road.',
     stages: [
       { name: 'Frame and wheels', p: 20,  f: 25,  ms: 180000, what: 'The wreck stands on its own wheels again.' },
       { name: 'Engine',           p: 40,  f: 50,  ms: 360000, what: 'Scrap runs: the bike leaves for 2.5 minutes and comes back with scrap, sometimes a gun part. One can of kerosene a trip.' },
-      { name: 'Sidecar gun',      p: 90,  f: 80,  ms: 600000, what: 'Patrols: the bike rides the road and back while the sidecar gunner fires at everything in reach.' }
+      { name: 'Sidecar gun',      p: 90,  f: 80,  ms: 600000, what: 'Patrols: the bike rides the road and back while the sidecar gunner fires at everything in reach.' },
+      { name: 'War machine',       p: 500, f: 400, ms: 1800000, what: 'The twin gun fires as hard as a quarter of the whole squad, the armour holds half as much again, and the ram throws zombies back down the road.' }
     ] }
 };
 const bldOpen = id => S.best >= (BLD[id].open || 0);
@@ -3017,8 +3022,8 @@ function forgeTick(ms, out){
     Y.job.t -= use; left -= use;
     if (Y.job.t <= 0){
       const k = Y.job.k; Y.job = null;
-      if (k === 'plate') Y.plates++; else Y.fast++;
-      Y.made[k]++; if (out) out[k] = (out[k] || 0) + 1;
+      const n = forgeYield(); if (k === 'plate') Y.plates += n; else Y.fast += n;
+      Y.made[k] += n; if (out) out[k] = (out[k] || 0) + n;
     }
   }
 }
@@ -3291,8 +3296,72 @@ function vehNorm(v){
 const bikeLvl = () => bldLvl('bike');
 const canPrice = () => VEH.can * rewMul(G.wave);
 const runScrap = () => 30 * Math.pow(YARD.stageScrap, stageOf(G.wave) - 1) * (1 + 0.25 * S.yard.veh.rack) * (linkOn('spares') ? 1.15 : 1);
-const bikeHpMax = () => baseMax() * 0.36 * (1 + 0.4 * S.yard.veh.plate);
+const bikeHpMax = () => baseMax() * 0.36 * (1 + 0.4 * S.yard.veh.plate) * (bldLvl('bike') >= 4 ? 1.5 : 1);
 const vehUpCost = (k, L) => k === 'plate' ? 15 * (L + 1) : 20 * (L + 1);
+/* ============================================================
+   STAGE IV. The last step of every building: the Foundry pours two pieces at a time, the heavy rifle in
+   the Steel tower picks off the toughest zombie on the road, the Settlement keeps everything running for
+   a whole day while you are away, and the War machine rams its way down the road behind a twin gun.
+   ============================================================ */
+const TGUN = { i: -7, type: 'tower', T: { name: 'Heavy rifle' } }, TG = { every: 8000, worth: 6 };
+const WAR = { gun: 3, share: 0.25, hp: 1.5, ram: 0.5, push: 26 };
+const warBike = () => bldLvl('bike') >= 4;
+const forgeYield = () => bldLvl('workshop') >= 4 ? 2 : 1;
+const offCap = () => CFG.OFFLINE_CAP * (bldLvl('shelter') >= 4 ? 2 : 1), offHours = () => Math.round(offCap() / 3600);
+// what all soldiers together put out in a second, against a single target
+const squadFire = () => { let s = 0; for (const t of TW) if (!t.T.support && t.st) s += t.st.dmg * 1000 / t.st.rof; return s; };
+const towerShot = () => Math.max(squadFire() * TG.worth, lookDmg() * 4);
+// the twin gun keeps up with the squad: a quarter of its fire, or three times the old sidecar gun if that is more
+const warShot = () => Math.max(gunBase() * VEH.dmg * WAR.gun, squadFire() * WAR.share * VEH.rof / 1000);
+function towerGun(dt){
+  if (bldLvl('tower') < 4) return;
+  G.tgT = (G.tgT === undefined ? 2500 : G.tgT) - dt * emRof();
+  if (G.tgT > 0) return;
+  let z = null; const tough = o => o.hp + (o.shield > 0 ? o.shield : 0);
+  for (const o of G.zombies) if (!o.dead && o.x < 396 && o.x > 4 && (!z || tough(o) > tough(z))) z = o;
+  if (!z){ G.tgT = 300; return; }
+  G.tgT = TG.every;
+  const [x, y] = yOn('tower', .258, -.42);
+  G.fx.push({ k: 'hvy', x, y, x2: z.x, y2: z.y - 5, life: 460, max: 460 });
+  if (z.shield > 0){ z.shield = 0; puff(z.x - 6, z.y, '#8ea4c2', 10); SFX.play('clink'); }      // straight through a riot shield
+  hurtZombie(z, towerShot(), TGUN, 'snipe');
+  if (!z.dead && !z.T.big) knock(z, 8);
+  puff(z.x, z.y - 4, '#ffe2a8', 5); G.shake = Math.max(G.shake, 1.6); SFX.play('sniper'); SFX.play('cannon');
+}
+function drawHvy(p){
+  const k = p.life / p.max, e = 1 - k, a = Math.atan2(p.y2 - p.y, p.x2 - p.x), L = Math.hypot(p.x2 - p.x, p.y2 - p.y);
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.lineCap = 'round';
+  // the shot is over at once; the air it tore open hangs there a little longer
+  ctx.strokeStyle = `rgba(214,206,190,${.34 * k})`; ctx.lineWidth = 1.4 + e * 4; ctx.beginPath(); ctx.moveTo(6, 0); for (let i = 1; i <= 8; i++) ctx.lineTo(L * i / 8, Math.sin(i * 2.4 + e * 3) * e * 2.2); ctx.stroke();
+  if (k > .6){ const q = (k - .6) / .4; ctx.strokeStyle = `rgba(255,214,130,${.4 * q})`; ctx.lineWidth = 7 * q; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(L, 0); ctx.stroke(); ctx.strokeStyle = `rgba(255,250,226,${q})`; ctx.lineWidth = 2.4 * q + .4; ctx.stroke();
+    ctx.fillStyle = `rgba(255,226,140,${q})`; ctx.beginPath(); ctx.moveTo(0, -3 * q); ctx.lineTo(17 * q, 0); ctx.lineTo(0, 3 * q); ctx.lineTo(4, 9 * q); ctx.lineTo(-2, 1); ctx.lineTo(-2, -1); ctx.lineTo(4, -9 * q); ctx.closePath(); ctx.fill(); glowAt(2, 0, 24, '255,206,120', .8 * q); }
+  ctx.translate(L, 0); ctx.strokeStyle = `rgba(255,236,190,${.8 * k * k})`; ctx.lineWidth = 2.2 * k; ctx.beginPath(); ctx.arc(0, 0, 4 + e * 15, 0, 6.28); ctx.stroke();
+  ctx.restore();
+}
+// the ram: whatever stands in front of the bike on the way out is thrown back down the road
+function bikeRam(B){
+  if (!warBike() || (B.dir > 0 && !(B.uT > 0)) || B.th === undefined) return;
+  const c = Math.cos(B.th), s = Math.sin(B.th);
+  for (const z of G.zombies){
+    if (z.dead || z.ramT > G.time) continue;
+    const dx = z.x - B.x, dy = z.y - B.y; if (Math.hypot(dx, dy) > z.T.r + 19 || dx * c + dy * s < -3) continue;
+    z.ramT = G.time + 1100; z.bikeT = Math.max(z.bikeT || 0, 750); z.flinch = Math.max(z.flinch || 0, 220);
+    knock(z, WAR.push); puff(z.x - c * 5, z.y - s * 5, '#cbb48c', 4); B.v *= z.T.big ? .35 : .8;
+    hurtZombie(z, Math.max(gunBase() * 12, squadFire() * WAR.ram), BIKE, 'ram'); SFX.play('clink');
+  }
+}
+// two barrels, one above the other, made from the gun the soldiers carry
+function gunTwin(U){
+  const P = U.P, k = U.cv.width / P.w, up = 2.5, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = U.cv.width; c.height = U.cv.height + Math.round(up * k);
+  const x0 = Math.round(c.width * .30); x.save(); x.beginPath(); x.rect(x0, 0, c.width, c.height); x.clip(); x.drawImage(U.cv, -Math.round(1.1 * k), 0); x.restore();
+  x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(12,14,16,.30)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over';
+  x.drawImage(U.cv, 0, Math.round(up * k));
+  const Q = { ...P, h: P.h + up }; for (const n of ['palm', 'fore', 'm', 'butt']) if (P[n]) Q[n] = [P[n][0], P[n][1] + up];
+  return { cv: c, P: Q, ang: U.ang, dark: U.dark };
+}
+const twinGun = () => { const T = troopSet(); if (!T.guns.lmg2) T.guns.lmg2 = gunTwin(T.guns.lmg); return 'lmg2'; };
+// one heading of the war machine's own layer, with its larger frame, drawn round the bike's middle
+const warCell = (c, k, i, ox, oy, s) => { const F = BIKE_ART.war, q = BIKE_ART.px, W1 = F.w * q, H1 = F.h * q; c.drawImage(BK.img[k], i % 6 * W1, Math.floor(i / 6) * H1, W1, H1, ox - F.ax * s, oy - F.ay * s, F.w * s, F.h * s); };
 const vehBusy = () => { const V = S.yard.veh; return !!V.mis || !!G.bike || V.down > 0; };
 function buyFuel(n){
   const V = S.yard.veh, pr = canPrice();
@@ -3367,9 +3436,11 @@ function bikeUpdate(dt){
       const seen = B.mz && Math.hypot(B.mz[0] - B.x, B.mz[1] - B.y) < 34, mx = seen ? B.mz[0] : B.x + Math.cos(B.aim) * 12, my = seen ? B.mz[1] : B.y - 8 + Math.sin(B.aim) * 12;
       if (G.shells.length < 60){ const pa = B.gf < 0 ? -0.6 : Math.PI + 0.6; G.shells.push({ x: B.x, y: B.y, vx: Math.cos(pa) * 0.05, vy: 0.01 + Math.random() * 0.02, h: 8, vh: 0.06 + Math.random() * 0.04, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.06, life: 1200 }); }
       G.fx.push({ k: 'trace', x: mx, y: my, x2: z.x, y2: z.y - 4, life: 70, max: 70, mg: true });
-      hurtZombie(z, gunBase() * VEH.dmg * (linkOn('spotter') ? 1.2 : 1), BIKE, 'bullet'); SFX.play('mg');
+      if (warBike()) G.fx.push({ k: 'trace', x: mx + Math.sin(B.aim) * 2.6, y: my - Math.cos(B.aim) * 2.6, x2: z.x + Math.sin(B.aim) * 2.6, y2: z.y - 4 - Math.cos(B.aim) * 2.6, life: 70, max: 70, mg: true });
+      hurtZombie(z, (warBike() ? warShot() : gunBase() * VEH.dmg) * (linkOn('spotter') ? 1.2 : 1), BIKE, 'bullet'); SFX.play('mg');
     } else B.shotT = 120;
   }
+  bikeRam(B);
   for (const z of G.zombies){
     if (z.dead || Math.abs(z.x - B.x) > z.T.r + 12 || Math.abs(z.y - B.y) > z.T.r + 9) continue;
     z.bikeT = (z.bikeT || 0) - dt;
@@ -3386,12 +3457,13 @@ function bikeUpdate(dt){
 }
 /* ---------- the patrol bike: 24 headings, three wheel frames, plating as a layer. The gunner is a real
    trooper standing in the sidecar; what is nearer than he is (tub, driver) is drawn over him again ---------- */
-const BK_KEYS = ['a0', 'a1', 'a2', 'p', 'm0', 'm1'], BK = { img: null, busy: false, cv: null, cx: null };
+const BK_KEYS = ['a0', 'a1', 'a2', 'p', 'm0', 'm1', 'wr', 'm2'], BK = { img: null, busy: false, cv: null, cx: null };
 function bikeArtLoad(){
   if (BK.img || BK.busy) return; BK.busy = true;
   Promise.all(BK_KEYS.map(k => loadImg(BIKE_ART[k]))).then(l => {
     BK.img = Object.fromEntries(BK_KEYS.map((k, i) => [k, l[i]]));
     BK.cv = document.createElement('canvas'); BK.cv.width = BIKE_ART.w * BIKE_ART.px; BK.cv.height = BIKE_ART.h * BIKE_ART.px; BK.cx = BK.cv.getContext('2d');
+    const F = BIKE_ART.war; BK.wv = document.createElement('canvas'); BK.wv.width = F.w * BIKE_ART.px; BK.wv.height = F.h * BIKE_ART.px; BK.wx = BK.wv.getContext('2d');
   }).catch(() => {});
 }
 const bkCell = (c, k, i, x, y, w, h) => { const q = BIKE_ART.px, W1 = BIKE_ART.w * q, H1 = BIKE_ART.h * q; c.drawImage(BK.img[k], i % 6 * W1, Math.floor(i / 6) * H1, W1, H1, x, y, w, h); };
@@ -3439,7 +3511,7 @@ function bikeDrive(B, dt){
 function drawBike(){
   const B = G.bike; if (!B || B.th === undefined) return;
   if (!BK.img){ bikeArtLoad(); return; }
-  const A = BIKE_ART, s = BIKE_S, i = ((Math.round(B.th / (Math.PI * 2) * A.n) % A.n) + A.n) % A.n, plated = S.yard.veh.plate > 0;
+  const A = BIKE_ART, s = BIKE_S, i = ((Math.round(B.th / (Math.PI * 2) * A.n) % A.n) + A.n) % A.n, war = warBike(), plated = !war && S.yard.veh.plate > 0;
   const spin = 'a' + Math.floor(B.roll / 34) % 3, bump = REDUCED ? 0 : (Math.sin(B.roll * .061) * .45 + Math.sin(B.roll * .037 + 1) * .4) * (B.uT > 0 ? .4 : 1);
   const jolt = B.hurt > 0 && !REDUCED ? Math.sin(G.time * .09) * 1.1 : 0, gy = B.y + 7, c = Math.abs(Math.cos(B.th));
   // it rolls out of the gate and back in
@@ -3447,20 +3519,25 @@ function drawBike(){
   ctx.save(); ctx.globalAlpha = .55 * fade; const rx = 12 + 9 * c, ry = 12 - 3.5 * c; ctx.drawImage(glowSprite('0,0,0'), B.x - rx, gy - ry * .8, rx * 2, ry * 2);
   ctx.globalAlpha = fade; ctx.translate(B.x + jolt, gy); ctx.rotate((REDUCED ? 0 : Math.sin(B.roll * .043) * .012) + (B.uT > 0 ? .05 : 0)); ctx.scale(s, s);
   const x0 = -A.ax, y0 = -A.ay + bump;
-  bkCell(ctx, spin, i, x0, y0, A.w, A.h); if (plated) bkCell(ctx, 'p', i, x0, y0, A.w, A.h);
+  bkCell(ctx, spin, i, x0, y0, A.w, A.h); if (plated) bkCell(ctx, 'p', i, x0, y0, A.w, A.h); if (war) warCell(ctx, 'wr', i, 0, bump, 1);
   // the gunner, belt at the rim of the sidecar
   const st = A.seat[i], idle = B.tgT > 0 ? 0 : 0.28, la = (B.gf < 0 ? Math.PI - B.ga : B.ga) + idle;
   let m = null;
-  if (troopOn('rifleman')) m = troopAt('rifleman', 'lmg', st[0], st[1] + bump * 1.25 + .6, .98, B.gf, la, B.kick * 1.7, 0);
+  if (troopOn('rifleman')) m = troopAt('rifleman', war ? twinGun() : 'lmg', st[0], st[1] + bump * 1.25 + .6, .98, B.gf, la, B.kick * 1.7, 0);
   else {
     const Sp = SPR.rifleman, Wp = SPR.lmg, a = B.gf < 0 ? Math.PI - la : la; ctx.save(); ctx.translate(st[0], st[1] + bump * 1.25 + .4); ctx.scale(.8, .8);
     ctx.save(); if (B.gf < 0) ctx.scale(-1, 1); ctx.drawImage(Sp.cv, -Sp.ax, -Sp.ay, Sp.w, Sp.h); ctx.restore(); ctx.rotate(a); if (B.gf < 0) ctx.scale(1, -1); ctx.drawImage(Wp.cv, -Wp.ax - B.kick, -Wp.ay, Wp.w, Wp.h); ctx.restore();
     m = { x: st[0] + Math.cos(a) * 13, y: st[1] + Math.sin(a) * 13, a };
   }
   // the near side of the bike over his legs
+  if (war){
+    const F = A.war, q = A.px, X = BK.wx, w = BK.wv.width, h = BK.wv.height; X.globalCompositeOperation = 'source-over'; X.clearRect(0, 0, w, h); bkCell(X, spin, i, (F.ax - A.ax) * q, (F.ay - A.ay) * q, A.w * q, A.h * q); warCell(X, 'wr', i, F.ax * q, F.ay * q, q);
+    X.globalCompositeOperation = 'destination-in'; warCell(X, 'm2', i, F.ax * q, F.ay * q, q); ctx.drawImage(BK.wv, -F.ax, -F.ay + bump, F.w, F.h);
+  } else {
   const X = BK.cx, w = BK.cv.width, h = BK.cv.height; X.globalCompositeOperation = 'source-over'; X.clearRect(0, 0, w, h); bkCell(X, spin, i, 0, 0, w, h); if (plated) bkCell(X, 'p', i, 0, 0, w, h);
   X.globalCompositeOperation = 'destination-in'; bkCell(X, plated ? 'm1' : 'm0', i, 0, 0, w, h);
   ctx.drawImage(BK.cv, x0, y0, A.w, A.h);
+  }
   if (B.flash > 0){ ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.a); const q = 3.4 + Math.random() * 2.4; glowAt(2, 0, 8, '255,196,90', .9); ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.moveTo(-1, -q * .5); ctx.lineTo(q * 2, 0); ctx.lineTo(-1, q * .5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.arc(.6, 0, 1.4, 0, 6.28); ctx.fill(); ctx.restore(); }
   B.mz = [B.x + m.x * s, gy + m.y * s];
   ctx.restore();
@@ -3998,6 +4075,7 @@ function update(dt){
   const rmul = (rallyOn() ? rallyRof() : 1) * emRof() * (G.hangT > 0 ? BUD.hangRof : 1);
   for (const t of towers) updateTower(t, dt, rmul);
   updateLookouts(dt);
+  towerGun(dt);
   bikeUpdate(dt);
 
   updateShots(dt);
@@ -5063,7 +5141,7 @@ const Menu = {
     SaveKit.init();
     $('miCfg').addEventListener('click', () => { UI.applySettings(); Menu.showPage('pgCfg'); });
     $('miRec').addEventListener('click', () => { Menu.fillRecord(); Menu.showPage('pgRec'); });
-    $('miQuit').addEventListener('click', () => Menu.dialog('Close this tab to quit. Your squad keeps earning while you are away, for up to 12 hours.'));
+    $('miQuit').addEventListener('click', () => Menu.dialog(`Close this tab to quit. Your squad keeps earning while you are away, for up to ${offHours()} hours.`));
     for (const b of document.querySelectorAll('.won-item')){
       b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !b.disabled) SFX.play('tick'); });
       b.addEventListener('click', () => { Menu.from = b; SFX.play('latch'); }, true);
@@ -5523,6 +5601,14 @@ Object.assign(ART, { coil_h0: [44,22,20,15,'@@coil_h0.webp@@'], coil_v0: [22,50,
 const BIKE_ART = {"n":24,"w":46,"h":42,"ax":23,"ay":28,"px":4,"seat":[[-1.0,-10.39],[0.38,-10.45],[1.73,-10.26],[2.97,-9.84],[4.0,-9.23],[4.76,-8.46],[5.2,-7.58],[5.28,-6.66],[5.0,-5.75],[4.38,-4.92],[3.47,-4.23],[2.31,-3.72],[1.0,-3.43],[-0.38,-3.38],[-1.73,-3.56],[-2.97,-3.98],[-4.0,-4.59],[-4.76,-5.36],[-5.2,-6.24],[-5.28,-7.17],[-5.0,-8.07],[-4.38,-8.9],[-3.47,-9.59],[-2.31,-10.1]],"a0":"@@patrol_turn0.webp@@","a1":"@@patrol_turn1.webp@@","a2":"@@patrol_turn2.webp@@","p":"@@patrol_plating.webp@@","m0":"@@patrol_mask0.webp@@","m1":"@@patrol_mask1.webp@@"};
 Object.assign(ART, { bar_g0: [43.25,18.0,0,0,'@@bar_g0.webp@@'], bar_g1: [41.0,17.75,0,0,'@@bar_g1.webp@@'], bar_g2: [51.5,22.75,0,0,'@@bar_g2.webp@@'], bar_ic1: [39.5,18.0,0,0,'@@bar_ic1.webp@@'] });
 const BAR_ART = {"w":54,"h":46,"ax":27,"ay":29,"px":4,"cols":8,"src":"@@road_barricades.webp@@"};
+Object.assign(ART, {
+  cut_workshop_4: [0.9502,0.7051,0.4351,0.6756,'@@cut_workshop_4.webp@@'],
+  cut_tower_4: [0.9076,0.6152,0.4174,0.5886,'@@cut_tower_4.webp@@'],
+  cut_shelter_4: [0.9861,0.5533,0.4542,0.4955,'@@cut_shelter_4.webp@@'],
+  cut_bike_4: [0.9483,0.4324,0.4617,0.4089,'@@cut_bike_4.webp@@'] });
+Object.assign(BIKE_ART, { war: {"w":58,"h":50,"ax":29,"ay":32},
+  wr: '@@patrol_war.webp@@',
+  m2: '@@patrol_mask2.webp@@' });
 const IMG = {};
 const artLoad = names => Promise.all(names.map(n => IMG[n] ? IMG[n] : ART[n] ? loadImg(ART[n][4]).then(i => (IMG[n] = i)) : null));
 // draw a piece with its foot at (x, y)
@@ -6086,7 +6172,7 @@ const YARD_POS = {
 // a spot on a building's picture, given in shares of its width, so lights and smoke move and shrink with it
 const yOn = (id, dx, dy) => { const P = YARD_POS[id]; return [P.x + dx * P.s, P.y + dy * P.s]; };
 const YARD_ART = ['fuel', 'range', 'gener', 'fire', 'gate', 'pole', 'hedge', ...[0, 1, 2].flatMap(i => ['scrap' + i, 'plates' + i, 'boxes' + i]),
-  ...['workshop', 'tower', 'shelter', 'bike'].flatMap(b => [0, 1, 2, 3].map(i => 'cut_' + b + '_' + i))];
+  ...['workshop', 'tower', 'shelter', 'bike'].flatMap(b => [0, 1, 2, 3, 4].map(i => 'cut_' + b + '_' + i))];
 let yardCv = null, yctx = null, YSK = 1;
 const stockTier = (n, a, b) => n >= b ? 2 : n >= a ? 1 : n > 0 ? 0 : -1;
 const yardState = () => { const Y = S.yard; return [staticTheme, staticTier, themeCycle(G.wave), ...BLD_IDS.map(id => Y.bld[id].lvl + (Y.bld[id].t > 0 ? 'w' : '')), bikeHome() ? 1 : 0,
@@ -6238,7 +6324,8 @@ function yardFx(dt){
     YV.t = 130;
     const n = YV.n = (YV.n || 0) + 1;
     if (n % 5 === 0) em(YARD_POS.fire.x + (Math.random() - .5) * 4, YARD_POS.fire.y - 14, '190,184,172', 2.4, .004, -.016, 2200);
-    if (Y.job && n % 3 === 0) em(...(bldLvl('workshop') >= 2 ? yOn('workshop', .27, -.53) : yOn('workshop', .27, -.24)), '120,114,106', 3.2, .007, -.015, 2400);
+    if (Y.job && n % 3 === 0) em(...(bldLvl('workshop') >= 4 ? yOn('workshop', .28, -.625) : bldLvl('workshop') >= 2 ? yOn('workshop', .27, -.53) : yOn('workshop', .27, -.24)), bldLvl('workshop') >= 4 ? '92,86,80' : '120,114,106', bldLvl('workshop') >= 4 ? 4.4 : 3.2, .007, -.015, 2400);
+    if (Y.job && bldLvl('workshop') >= 4 && Math.random() < .4){ const [ax, ay] = yOn('workshop', .208, -.15); for (let i = 0; i < 2; i++) em(ax + (Math.random() - .5) * 8, ay, '255,176,70', .8, (Math.random() - .5) * .03, -.03 - Math.random() * .03, 460, 'k'); }
     if (Y.job && Math.random() < .3) for (let i = 0, [ax, ay] = yOn('workshop', .02, -.165); i < 4; i++) em(ax + Math.random() * 4, ay, '255,196,90', .9, (Math.random() - .5) * .07, -.03 - Math.random() * .04, 520, 'k');
     if (n % 4 === 0) em(-145, 260, '90,88,84', 1.5, .006, -.014, 1300);
     for (const id of BLD_IDS) if (Y.bld[id].t > 0 && Math.random() < .3){ const P = YARD_POS[id], x = P.cx + (Math.random() - .5) * P.hw, y = P.y - P.up * Math.random() * .7; for (let i = 0; i < 3; i++) em(x, y, '255,214,140', .8, (Math.random() - .5) * .06, -.02 - Math.random() * .03, 420, 'k'); em(x, y + 4, '170,150,120', 2, 0, -.006, 700); }
@@ -6294,10 +6381,12 @@ function drawYardLights(){
   const dark = DARK_THEMES.includes(G.theme) || emOn(), m = dark ? 1 : .45, f = .86 + .14 * Math.sin(G.time * .013) * Math.sin(G.time * .0071);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   glowAt(YARD_POS.fire.x, YARD_POS.fire.y - 6, 62 * f, '255,150,60', .5 * m);
-  if (S.yard.job) glowAt(...yOn('workshop', .1, -.15), 38 * f, '255,130,40', .55 * m);
+  if (bldLvl('workshop') >= 4){ glowAt(...yOn('workshop', .208, -.15), 34 * f, '255,130,40', (S.yard.job ? .8 : .45) * m); glowAt(...yOn('workshop', -.295, -.05), 11 * f, '255,110,40', .6 * m); }
+  else if (S.yard.job) glowAt(...yOn('workshop', .1, -.15), 38 * f, '255,130,40', .55 * m);
   if (bldLvl('shelter') >= 1) glowAt(...yOn('shelter', .04, -.1), 30, '255,190,100', .32 * m);
   if (bldLvl('shelter') >= 3) glowAt(...yOn('shelter', .278, -.16), 20 * f, '255,150,60', .5 * m);
-  if (bldLvl('bike') >= 2 && bikeHome()) glowAt(...yOn('bike', bldLvl('bike') >= 3 ? -.07 : -.17, -.33), 10, '255,226,160', .36 * m);
+  if (bldLvl('shelter') >= 4){ glowAt(...yOn('shelter', .052, -.2), 15, '255,214,120', .5 * m); glowAt(...yOn('shelter', .02, -.28), 24, '255,214,130', .3 * m); }
+  if (bldLvl('bike') >= 2 && bldLvl('bike') < 4 && bikeHome()) glowAt(...yOn('bike', bldLvl('bike') >= 3 ? -.07 : -.17, -.33), 10, '255,226,160', .36 * m);
   ctx.restore();
 }
 
@@ -7294,6 +7383,7 @@ function drawFx(){
       ctx.globalAlpha = 0.85; ctx.strokeStyle = '#ff6a50'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(p.z.x, p.z.y - 4, r, 0, 6.28); ctx.moveTo(p.z.x - r - 3, p.z.y - 4); ctx.lineTo(p.z.x - r + 2, p.z.y - 4); ctx.moveTo(p.z.x + r + 3, p.z.y - 4); ctx.lineTo(p.z.x + r - 2, p.z.y - 4); ctx.stroke();
     } else if (p.k === 'zap') drawZap(p);
+    else if (p.k === 'hvy') drawHvy(p);
     else if (p.k === 'trace'){
       ctx.globalAlpha = p.life / p.max; ctx.strokeStyle = p.fire ? 'rgba(255,130,50,.95)' : p.mg ? 'rgba(255,214,110,.95)' : 'rgba(255,255,240,.85)'; ctx.lineWidth = p.mg ? 1.2 : 1.4;
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
@@ -8135,7 +8225,7 @@ const UI = {
     }
     box.appendChild(g);
     if (budOpen()) UI.vodkaRation(box);
-    box.appendChild(mk('p', 'note', 'The highlighted skill improves on its own, even while you are away, for up to 12 hours. Tap a skill to train it instead. Evacuating resets the levels but not what is banked, and each tour adds to it.'));
+    box.appendChild(mk('p', 'note', `The highlighted skill improves on its own, even while you are away, for up to ${offHours()} hours. Tap a skill to train it instead. Evacuating resets the levels but not what is banked, and each tour adds to it.`));
     UI.refresh();
   },
 
@@ -8217,7 +8307,7 @@ const UI = {
     }
     box.appendChild(bg);
     if (bikeLvl() >= 2) UI.motorPool(box);
-    box.appendChild(mk('p', 'note', 'Scrap, plates, fasteners and every rebuilt stage stay when you evacuate. The forge and the builders keep working while you are away, for up to 12 hours. Zombies on later roads drop more scrap.'));
+    box.appendChild(mk('p', 'note', `Scrap, plates, fasteners and every rebuilt stage stay when you evacuate. The forge and the builders keep working while you are away, for up to ${offHours()} hours. Zombies on later roads drop more scrap.`));
     UI.refresh();
   },
 
@@ -8253,10 +8343,10 @@ const UI = {
     }
     UI.upd.push(() => {
       const gun = bikeLvl() >= 3;
-      bDmg.textContent = gun ? fmt(gunBase() * VEH.dmg) : '–';
+      bDmg.textContent = gun ? fmt(warBike() ? warShot() : gunBase() * VEH.dmg) : '–';
       bRof.textContent = gun ? String(Math.round(1000 / VEH.rof * 10) / 10) : '–';
       bHp.textContent = fmt(bikeHpMax());
-      bNote.textContent = gun ? `Damage per shot at a reach of ${VEH.reach}; armoured zombies shrug off part of it, as with rifle rounds. It hits as hard as ${Math.round(VEH.dmg * 100)}% of your gun's base damage, so it grows with your gun level. Armour is a quarter of the bunker's health, +40% for each plating level. On vodka it fires slower.` : 'Fit the sidecar gun (stage III) to arm the bike for patrols. Armour is a quarter of the bunker\'s health, +40% for each plating level.';
+      bNote.textContent = gun ? `Damage per shot at a reach of ${VEH.reach}; armoured zombies shrug off part of it, as with rifle rounds. ${warBike() ? 'The twin gun puts out a quarter of what the whole squad does, so it grows with your soldiers' : `It hits as hard as ${Math.round(VEH.dmg * 100)}% of your gun's base damage, so it grows with your gun level`}. Armour is about ${warBike() ? 'half' : 'a third'} of the bunker's health, +40% for each plating level. On vodka it fires slower.` : 'Fit the sidecar gun (stage III) to arm the bike for patrols. Armour is about a third of the bunker\'s health, +40% for each plating level.';
       const B = G.bike, m = V.mis;
       st.nm.textContent = B ? `On patrol${B.vodka ? ' (on vodka)' : ''}` : m ? `Scrap run${m.vodka ? ' (on vodka)' : ''}` : V.down > 0 ? 'In the shop' : 'Ready';
       bar.firstChild.style.transform = `scaleX(${B ? Math.max(0, B.hp / B.max) : m ? 1 - m.t / m.all : V.down > 0 ? Math.max(0, 1 - V.down / VEH.down) : 1})`;
@@ -8514,7 +8604,7 @@ const UI = {
   /* ---------- welcome back ---------- */
   welcomeBack(sec){
     if (sec < 60) return;
-    const capped = Math.min(sec, CFG.OFFLINE_CAP), gain = S.rate * 1000 * capped * offlineFrac();
+    const capped = Math.min(sec, offCap()), gain = S.rate * 1000 * capped * offlineFrac();
     const tid = S.train.focus, L0 = S.train.lvl[tid];
     if (trainOpen()) trainGain(tid, capped * TRAIN.passive);
     const up = S.train.lvl[tid] - L0;
@@ -8524,7 +8614,7 @@ const UI = {
     $('wbYard').textContent = (yTxt ? `The forge made ${yTxt}.` : '') + (built.length ? ` Finished: ${built.map(id => BLD[id].name + ' stage ' + toRoman(S.yard.bld[id].lvl)).join(', ')}.` : '');
     if (trips.runs){ $('wbYard').hidden = false; $('wbYard').textContent += ` The bike made ${trips.runs} scrap run${trips.runs > 1 ? 's' : ''}: +${fmt(trips.scrap)} scrap${trips.parts ? ` and ${trips.parts} gun part${trips.parts > 1 ? 's' : ''}` : ''}.`; }
     if (gain < 1 && !up && $('wbYard').hidden) return;
-    $('wbAway').textContent = `You were away ${fmtTime(sec)}${sec > CFG.OFFLINE_CAP ? ' (it all stops after 12 h)' : ''}`;
+    $('wbAway').textContent = `You were away ${fmtTime(sec)}${sec > capped ? ` (it all stops after ${Math.round(capped / 3600)} h)` : ''}`;
     $('wbGain').hidden = $('wbNote').hidden = gain < 1;
     $('wbGain').innerHTML = `${ICON_CROWN}<span>+${fmt(gain)}</span>`;
     $('wbNote').textContent = `The squad kept firing at ${Math.round(offlineFrac() * 100)}% of your live rate.`;
@@ -8690,6 +8780,8 @@ const TIPS = [
     text: 'Zombies drop scrap now. Tap BASE: the forge turns it into steel plates and fasteners to rebuild the ruins.' },
   { id: 'road', when: () => roadOpen() && !S.road.n && canSteel(BAR_NEW[0]) && !$('yardBtn').hidden && !UI.screen && G.time > 12000, anchor: () => elAnchor($('yardBtn')),
     text: 'You have steel to spare. Tap BASE, then Barricades: put a barrier on the road and zombies have to break it down first.' },
+  { id: 'st4', when: () => BLD_IDS.some(id => { const b = S.yard.bld[id], st = BLD[id].stages[3]; return b.lvl === 3 && !b.t && S.yard.plates >= st.p && S.yard.fast >= st.f; }) && !$('yardBtn').hidden && !UI.screen && G.time > 16000, anchor: () => elAnchor($('yardBtn')),
+    text: 'There is steel enough for a fourth stage. Every building has one now: tap BASE and pick yours.' },
   { id: 'gear', when: () => gearOpen() && !S.rec.gear && S.yard.plates >= 12 && !$('yardBtn').hidden && !UI.screen && G.time > 16000, anchor: () => elAnchor($('yardBtn')),
     text: 'The machine shop can work on the squad\'s weapons now. Tap BASE, then the Workshop, or tap any soldier.' },
   { id: 'rush', when: () => !S.rush && S.best >= 12 && !S.farm && TW.length >= 3 && G.waveTotal && G.waveKills >= G.waveTotal * 0.5 && G.waveAge <= G.rushBy && rushBlock() === null && !(G.boss && !G.boss.dead), anchor: () => elAnchor($('rushBtn'), true),
@@ -8727,6 +8819,10 @@ const JOURNAL = [
   ['Budmo', () => S.budmo && S.budmo.rallies > 0, 'Issued the ration. Morale is excellent. Aim is not.'],
   ['New neighbours', () => bldLvl('shelter') >= 3, 'Eleven people live in the cellar. One is a baker. I have never seen a squad volunteer for guard duty so fast.'],
   ['The bike', () => bldLvl('bike') >= 2, 'The engine coughed, spat, and ran. The mechanic cried a little. He says it was the smoke.'],
+  ['First pour', () => bldLvl('workshop') >= 4, 'We poured our own steel today. The whole squad came to watch, as if it was a birthday. Nobody has seen that shade of orange since the power went out.'],
+  ['The long gun', () => bldLvl('tower') >= 4, 'They hauled the big rifle up the tower with a rope and a lot of swearing. It fired once. Something very large at the far end of the road sat down and did not get up.'],
+  ['Tomatoes', () => bldLvl('shelter') >= 4, 'The baker planted tomatoes in front of the sandbags. She made every one of us promise to walk around them. Even the tank goes around them.'],
+  ['Good manners', () => bldLvl('bike') >= 4, 'The mechanic welded a plough on the bike. The driver asked what it was for. He said it was for being polite from a distance.'],
   ['Old graves', () => S.best >= 51, 'Someone sent us to hold a graveyard. I have asked them to think about that sentence.'],
   ['Black water', () => S.best >= 61, 'The planks sink a little more each day. The frogs stopped singing when we came, and started again when the shooting did.'],
   ['What Bertha said', () => S.rec.sissy > 0, 'During the storm Bertha shouted one sentence at the new man. He has not ducked since. I have been asked not to write it down.'],
@@ -8800,7 +8896,7 @@ Object.assign(UI, {
       box.appendChild(b);
       UI.tags[id] = { b, small: b.querySelector('small'), pips: [...b.querySelectorAll('.pips i')], bar: b.querySelector('.xpb'), fill: b.querySelector('.xpb i'), last: '' };
     };
-    for (const id of BLD_IDS) add(id, BLD[id].name === 'Sidecar bike' ? 'Bike' : BLD[id].name, 3, () => UI.openBld(id));
+    for (const id of BLD_IDS) add(id, BLD[id].name === 'Sidecar bike' ? 'Bike' : BLD[id].name, 4, () => UI.openBld(id));
     add('bunker', 'Bunker', 4, () => UI.openBld('bunker'));
     add('range', 'Range', 0, () => { SFX.play('open'); UI.showTraining(); });
     add('fire', 'Journal', 0, () => UI.openJournal());
@@ -8909,7 +9005,7 @@ Object.assign(UI, {
     const Y = S.yard, r = UI.row(imgOf('yd_forge', forgeArt)); r.classList.add('tr-row');
     const bar = mk('span', 'xpb', '<i></i>'); r.querySelector('.rt').insertBefore(bar, r.sub);
     const go = mk('button', 'btn ghost sell', 'Forge ledger'); go.addEventListener('click', () => { SFX.play('open'); UI.showYard(); }); r.appendChild(go); body.appendChild(r);
-    UI.upd.push(() => { const j = Y.job, J = j && JOBS[j.k]; r.nm.textContent = j ? 'Making: ' + J.name : 'Forge idle'; bar.firstChild.style.transform = `scaleX(${j ? 1 - j.t / J.ms : 0})`; r.sub.textContent = j ? `One every ${Math.round(J.ms / forgeMul() / 100) / 10} s` : 'Waiting for scrap'; });
+    UI.upd.push(() => { const j = Y.job, J = j && JOBS[j.k]; r.nm.textContent = j ? 'Making: ' + J.name : 'Forge idle'; bar.firstChild.style.transform = `scaleX(${j ? 1 - j.t / J.ms : 0})`; r.sub.textContent = j ? `${forgeYield() > 1 ? 'Two' : 'One'} every ${Math.round(J.ms / forgeMul() / 100) / 10} s` : 'Waiting for scrap'; });
   },
   bikeRow(body){
     const V = S.yard.veh, act = mk('div', 'yd-sell'), send = buyBtn(() => sendBike(V.mode), 'raw'), more = mk('button', 'btn ghost sell', 'Motor pool');
@@ -9080,13 +9176,14 @@ function bottleArt(){
 }
 const ICON_WRENCH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M27 5 A8 8 0 0 0 19 15 L6 28 A3.5 3.5 0 0 0 11 33 L24 20 A8 8 0 0 0 34 12 L29 15 L25 14 L24 10 Z" fill="#9aa3ad" stroke="#2b2f34" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="30" r="1.4" fill="#2b2f34"/></svg>`;
 
-/* painted base art (made with Gemini): each building at its four stages */
+/* painted base art (made with Gemini): each building from ruin to stage IV */
 const PAINT = {
   workshop: ['@@workshop.webp@@', '@@workshop_v2.webp@@', '@@workshop_v3.webp@@', '@@workshop_v4.webp@@'],
   tower: ['@@tower.webp@@', '@@tower_v2.webp@@', '@@tower_v3.webp@@', '@@tower_v4.webp@@'],
   shelter: ['@@shelter.webp@@', '@@shelter_v2.webp@@', '@@shelter_v3.webp@@', '@@shelter_v4.webp@@'],
   bike: ['@@bike.webp@@', '@@bike_v2.webp@@', '@@bike_v3.webp@@', '@@bike_v4.webp@@']
 };
+for (const [k, v] of Object.entries({ workshop: '@@workshop_v5.webp@@', tower: '@@tower_v5.webp@@', shelter: '@@shelter_v5.webp@@', bike: '@@bike_v5.webp@@' })) PAINT[k].push(v);
 const scaffoldArt = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80">${SCAFFOLD(18, 102, 14)}</svg>`;
 /* ---------- base art: the forge, and each ruin at every stage ---------- */
 function forgeArt(){
@@ -9431,7 +9528,7 @@ const Drill = {
 let saveAcc = 0;
 function frame(now){
   requestAnimationFrame(frame);
-  const dt = Math.min(now - (UI.lastFrame || now), 50);
+  const dt = clamp(now - (UI.lastFrame || now), 0, 50);
   UI.lastFrame = now; FRAME_DT = G.phase === 'play' ? dt : 0;
   if (G.phase === 'play'){
     if (DBG.on){ if (DBG.god) G.baseHp = baseMax(); S.coins = Math.max(S.coins, 1e15); if ((G.dbgT = (G.dbgT || 0) + dt) > 250){ G.dbgT = 0; dbgSync(); } }

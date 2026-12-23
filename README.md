@@ -14,8 +14,8 @@ An idle tower-defence game in a single HTML file. Hold a bunker against waves of
 | `icons/`, `manifest.webmanifest` | The app icon, for adding the game to a phone's home screen |
 | `build.py` | Puts `src` together into `index.html` |
 | `studio/index.html` | Puppet Studio, the animation editor for the medic |
-| `art/stage4/` | Brief, reference pictures and check script for the stage IV buildings (pictures still to be made) |
-| `tests/` | Browser checks: screens, gestures, saves, moving a save, the base, holding a button, barricades, panels, the weapon workshop, speed, balance |
+| `art/stage4/` | How the stage IV pictures were made: brief with prompts, reference pictures, Gemini's originals, check script |
+| `tests/` | Browser checks: screens, gestures, saves, moving a save, the base, holding a button, barricades, panels, the weapon workshop, stage IV, speed, balance |
 | `tools/` | How the art is made: a small 3D renderer, the soldier parts, the paintings they were cut from |
 | `docs/ART_GUIDE.md` | The style guide for new art |
 

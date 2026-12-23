@@ -183,6 +183,11 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
   background: var(--amber-hi); box-shadow: 0 0 calc(6*var(--u)) rgba(255,244,163,.8); }
 .nav.lvl{ border-color: var(--amber); background: linear-gradient(#2a2416, #120f08); }
 .nav.lvl .nl{ font-size: calc(11.5*var(--u)); }
+.holds{ -webkit-touch-callout: none; }
+#navLvl{ touch-action: none; }
+.nav.lvl.holding{ transform: scale(.97); border-color: var(--amber-hi); box-shadow: 0 0 calc(12*var(--u)) rgba(255,214,110,.4); }
+.nav.lvl.holding .nl{ color: var(--amber-hi); }
+.buy.holding{ transform: scale(.97); }
 .nav.lvl .nc{ display: flex; align-items: center; gap: calc(3*var(--u)); font-family: var(--won-title); font-weight: 900; font-size: calc(15*var(--u));
   color: var(--amber-hi); text-shadow: 0 0 calc(8*var(--u)) rgba(255,200,60,.45); font-variant-numeric: tabular-nums; }
 .nav.lvl .nc .ni{ width: calc(15*var(--u)); height: calc(15*var(--u)); }
@@ -840,7 +845,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 4.5 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 4.6 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -936,7 +941,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
         <p class="won-p">Every tenth wave a boss walks in, in turn: the <b>Abomination</b>, the <b>Brood Mother</b>, the <b>Gravedigger</b> and the <b>Juggernaut</b>.</p>
       </div>
       <div class="won-group"><h3>Upgrades</h3>
-        <p class="won-p">Soldiers level up without limit. Every <b>10</b> levels: +10% fire rate, up to level 50. Every <b>25</b> levels: damage doubles. LEVEL UP buys the cheapest upgrade in the squad.</p>
+        <p class="won-p">Soldiers level up without limit. Every <b>10</b> levels: +10% fire rate, up to level 50. Every <b>25</b> levels: damage doubles. LEVEL UP buys the cheapest upgrade in the squad. <b>Hold it</b> and it keeps buying, faster the longer you hold. The buttons in Squad and Command do the same.</p>
       </div>
       <div class="won-group"><h3>Air support</h3>
         <p class="won-p">AIR calls a bombing run on the spot you tap. RALLY makes the whole squad fire faster for a few seconds. Hire a Radio Operator in Command and both fire on their own.</p>
@@ -7183,6 +7188,72 @@ function buyBtn(onClick, medal){
   };
   return b;
 }
+/* ---------- holding a button to keep buying ----------
+   A tap buys once, as always. Hold on and it carries on by itself: 8 a second to begin with, twice
+   that after every 0.8 s, up to 200. It stops when you let go, and waits when the coins run out. */
+const HOLD = { wait: 340, rate: 8, twice: 800, max: 200, label: 1100 };
+// many single levels at once, each one the cheapest at that moment, so it costs exactly what tapping would
+function levelMany(n, only){
+  const list = only ? [only] : allTowers(), from = new Map(), k = costMul(); let got = 0;
+  while (got < n){
+    let t = null; for (const o of list) if (!t || o.s.lvl < t.s.lvl) t = o;
+    if (!t) break;
+    const s = t.s, c = 15 * Math.pow(TUNE.costG, s.lvl - 1) * k; if (S.coins < c) break;
+    if (!from.has(t)) from.set(t, s.lvl);
+    S.coins -= c; s.lvl++; if (s.spent !== undefined) s.spent += c; got++;
+  }
+  if (!got) return 0;
+  orderAdd('levels', got); syncTowers();
+  let pops = 0; const now = performance.now();
+  for (const [t, was] of from){
+    const L = t.s.lvl, v0 = vetOf(was), v1 = vetOf(L), vet = v1 && v1 !== v0, dbl = Math.floor(L / 25) > Math.floor(was / 25);
+    t.bump = Math.max(t.bump || 0, 200);
+    if (!(t.ringAt > now - 260)){ t.ringAt = now; G.fx.push({ k: 'ring', x: t.x, y: t.y + 6, r: t.T.big ? 16 : 12, life: 420, max: 420, col: '#ffd34d' }); }
+    if ((vet || dbl) && pops < 3 && !(t.popAt > now - 900)){ pops++; t.popAt = now; G.pops.push({ x: t.x, y: t.y - (vet ? 34 : 26), txt: vet ? v1[2].toUpperCase() + ' VETERAN' : 'DAMAGE ×2', t: 0, T: 1200, rank: true }); }
+  }
+  SFX.play(pops ? 'ready' : 'ui');
+  return got;
+}
+const Hold = {
+  cur: null,
+  // step(n) buys up to n and says how many it got; tell(total) shows the running count, tell(null) puts the label back
+  on(btn, step, tell){
+    btn.classList.add('holds');
+    btn.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary) return; Hold.start(btn, step, tell); });
+    for (const n of ['pointerup', 'pointercancel']) btn.addEventListener(n, () => Hold.stop(btn));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+    // letting go after a hold also counts as a click: that one is swallowed
+    btn.addEventListener('click', e => { if (btn.held){ btn.held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  },
+  start(btn, step, tell){
+    if (Hold.cur) Hold.stop();
+    btn.held = false;
+    const h = Hold.cur = { btn, step, tell, t0: performance.now(), last: 0, owed: 0, sum: 0, raf: 0 };
+    const tick = now => {
+      if (Hold.cur !== h) return;
+      if (!btn.isConnected || btn.disabled || G.phase !== 'play' || document.hidden){ Hold.stop(); return; }
+      const t = now - h.t0 - HOLD.wait;
+      if (t >= 0){
+        if (!h.last){ h.last = now; btn.held = true; btn.classList.add('holding'); h.owed = 1; }
+        h.owed += Math.min(60, now - h.last) / 1000 * Math.min(HOLD.max, HOLD.rate * Math.pow(2, t / HOLD.twice)); h.last = now;
+        const n = Math.floor(h.owed);
+        if (n >= 1){ h.owed -= n; const got = h.step(n); if (got){ h.sum += got; if (h.tell) h.tell(h.sum); UI.refresh(); } else h.owed = Math.min(h.owed, 1); }
+      }
+      h.raf = requestAnimationFrame(tick);
+    };
+    h.raf = requestAnimationFrame(tick);
+  },
+  stop(btn){
+    const h = Hold.cur; if (!h || (btn && h.btn !== btn)) return;
+    Hold.cur = null; cancelAnimationFrame(h.raf); h.btn.classList.remove('holding');
+    if (!h.last) return;
+    if (!h.sum) SFX.play('denied'); else Store.save();
+    if (h.tell){ clearTimeout(h.btn.tellT); h.btn.tellT = setTimeout(() => { if (!Hold.cur || Hold.cur.btn !== h.btn) h.tell(null); }, h.sum ? HOLD.label : 0); }
+    setTimeout(() => { h.btn.held = false; }, 60);          // no click followed (the finger slid off): the next tap counts again
+  }
+};
+window.addEventListener('blur', () => Hold.stop());
+
 let MEDAL_IMG_URL = '';
 
 const UI = {
@@ -7233,6 +7304,8 @@ const UI = {
       if (!c || !levelUp(c.t, 1)) SFX.play('denied');
       UI.refresh();
     });
+    UI.lvlStep = n => levelMany(n); UI.lvlTell = n => { const e = $('navLvl').querySelector('.nl'); if (n === null) e.innerHTML = 'LEVEL <u>U</u>P'; else e.textContent = '+' + fmt(n) + (n === 1 ? ' LEVEL' : ' LEVELS'); };
+    Hold.on($('navLvl'), UI.lvlStep, UI.lvlTell);
     $('shClose').addEventListener('click', () => { SFX.play('back'); UI.closeSheet(); });
     for (const b of document.querySelectorAll('#buyMode [data-buy]'))
       b.addEventListener('click', () => { S.buy = b.dataset.buy === 'max' ? 'max' : +b.dataset.buy; UI.syncBuy(); UI.refresh(); SFX.play('ui'); });
@@ -7274,7 +7347,7 @@ const UI = {
       if (k === 'a') UI.toggleAim();
       if (k === 'r'){ if (!useRally()) SFX.play('denied'); }
       if (k === 'f') UI.setSpeed(S.speed === 2 ? 1 : 2);
-      if (k === 'u') $('navLvl').click();
+      if (k === 'u'){ $('navLvl').click(); Hold.start($('navLvl'), UI.lvlStep, UI.lvlTell); }
       if (k === 'm') UI.showArmory();
       if (k === 's') UI.toggleSheet('squad');
       if (k === 'c') UI.toggleSheet('cmd');
@@ -7285,6 +7358,7 @@ const UI = {
       if (k === 'h') $('modeBtn').click();
       if (k === 'w') $('rushBtn').click();
     });
+    window.addEventListener('keyup', e => { if (e.key.toLowerCase() === 'u') Hold.stop($('navLvl')); });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden){ Store.save(); UI.hiddenAt = Date.now(); }
       else {
@@ -7456,6 +7530,7 @@ const UI = {
       for (const t of allTowers().slice().sort((a, b) => a.i - b.i)){
         const r = UI.row(portSrc(t.type), () => UI.openTower(t));
         const btn = buyBtn(() => levelUp(t, batchFor(t.L).n));
+        Hold.on(btn, n => levelMany(n * (S.buy === 10 ? 10 : 1), t));
         r.appendChild(btn); body.appendChild(r);
         r.nm.textContent = `${t.T.name} · ${cellName(t.s.c, t.s.r)}`;
         UI.upd.push(() => {
@@ -7482,6 +7557,7 @@ const UI = {
       const dl = mk('dl', 'stats'); body.appendChild(dl);
       const act = mk('div', 'tw-act'); body.appendChild(act);
       const up = buyBtn(() => levelUp(t, batchFor(t.L).n));
+      Hold.on(up, n => levelMany(n * (S.buy === 10 ? 10 : 1), t));
       up.classList.add('wide'); act.appendChild(up);
       let arm = 0;
       const sell = mk('button', 'btn ghost sell');
@@ -7540,6 +7616,7 @@ const UI = {
         const r = UI.row(imgOf('i_' + c.art, () => iconFor(c.art)));
         r.nm.textContent = c.name;
         const btn = buyBtn(() => buyCmd(c));
+        Hold.on(btn, n => { let g = 0; while (g < n && buyCmd(c)) g++; return g; });
         r.appendChild(btn); body.appendChild(r);
         UI.upd.push(() => {
           const L = S.cmd[c.id];
@@ -8251,7 +8328,7 @@ const TIPS = [
   { id: 'orders', when: () => claimable() > 0 || (G.time > 90000 && TW.length > 0), anchor: () => elAnchor($('ordBtn'), true),
     text: 'Daily orders: three tasks a day that pay medals and gun XP. New ones at midnight.' },
   { id: 'level', when: () => TW.length > 0 && G.time > 16000, anchor: () => elAnchor($('navLvl')),
-    text: 'LEVEL UP buys the cheapest upgrade in your squad. Squad lists every soldier.' },
+    text: 'LEVEL UP buys the cheapest upgrade in your squad. Hold it to keep going. Squad lists every soldier.' },
   { id: 'more', when: () => TW.length === 1 && S.coins >= placeCost('rifle') && G.time > 26000, anchor: () => elAnchor($('buildBtn')),
     text: 'Every new spot costs more than the last. Levelling up the soldiers you have is often the better buy.' },
   { id: 'air', when: () => G.strike.cd <= 0 && G.zombies.length >= 5 && !S.unlocks.radio, anchor: () => elAnchor($('strikeBtn')),

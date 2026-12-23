@@ -14,7 +14,7 @@ An idle tower-defence game in a single HTML file. Hold a bunker against waves of
 | `icons/`, `manifest.webmanifest` | The app icon, for adding the game to a phone's home screen |
 | `build.py` | Puts `src` together into `index.html` |
 | `studio/index.html` | Puppet Studio, the animation editor for the medic |
-| `tests/` | Browser checks: screens, gestures, saves, moving a save, the base, holding a button, speed, balance |
+| `tests/` | Browser checks: screens, gestures, saves, moving a save, the base, holding a button, barricades, speed, balance |
 | `tools/` | How the art is made: a small 3D renderer, the soldier parts, the paintings they were cut from |
 | `docs/ART_GUIDE.md` | The style guide for new art |
 
@@ -46,6 +46,7 @@ gcc -O3 -march=native -ffast-math -fwrapv -o render render.c -lm -lpthread
 mkdir -p final preview
 python3 bikes.py     # the patrol bike from 24 sides
 python3 wire2.py     # the three kinds of wire
+python3 barr.py      # the road barricades
 ```
 
 `tools/soldiers/export.py` cuts the painted soldiers into a body, arms, hands and guns.

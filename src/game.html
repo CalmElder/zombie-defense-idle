@@ -441,6 +441,13 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 .yd-b .buy small{ max-width: 100%; }
 .pt-act{ display: flex; gap: calc(4*var(--u)); flex: none; }
 .pt-act .buy{ min-width: calc(58*var(--u)); height: calc(40*var(--u)); padding: 0 calc(5*var(--u)); }
+.pt-two{ flex-direction: column; }
+.pt-two .buy{ min-width: calc(104*var(--u)); height: calc(34*var(--u)); }
+.bar-row{ min-height: calc(50*var(--u)); }
+.bar-row.on{ border-color: var(--amber); background: rgba(212,161,61,.08); }
+.bar-mv{ width: calc(44*var(--u)); height: calc(40*var(--u)); display: grid; place-items: center; color: var(--amber); }
+.bar-mv svg{ width: calc(20*var(--u)); height: calc(20*var(--u)); }
+.bar-mv.holding{ background: rgba(212,161,61,.2); }
 .xpb.low i{ background: var(--alert); }
 .tr-row{ position: relative; }
 .tr-row.on{ border-color: var(--amber); background: rgba(212,161,61,.08); }
@@ -845,7 +852,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 4.6 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 4.7 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -981,6 +988,10 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
         <p class="won-p">The <b>Shelter</b> (opens at wave 20) is the answer: the cellar halves the squad's penalty, the blast door ends it and adds bunker health, and once survivors move into the bunks they raise what you earn while away and search the wreckage for scrap after every storm.</p>
         <p class="won-p">Plates and fasteners rebuild the ruins in three stages each. The <b>Workshop</b> speeds up the forge, cuts every coin price by 8% and finds more scrap. The <b>Watchtower</b> gives soldiers range, lookouts punch and, at the top, the whole squad more damage. Building a stage takes a few minutes. Everything in the base stays when you evacuate.</p>
         <p class="won-p">The <b>bunker</b> itself is rebuilt as you raise Fortify Bunker: concrete at level <b>5</b>, steel plates at <b>15</b>, armour and lamps at <b>30</b>. Six sandbag nests on its roof wait for your <b>Lookouts</b>. The <b>journal</b> by the fire fills up as the war goes on.</p>
+      </div>
+      <div class="won-group"><h3>Barricades</h3>
+        <p class="won-p">With the Workshop at stage <b>II</b> you can put up to three barricades across the road. Zombies stop at one and have to break it down while your squad shoots. <b>Leapers</b> jump over it, <b>exploders</b> and bosses tear it up fast.</p>
+        <p class="won-p">When nothing is biting, the crew mends it with <b>steel plates</b>. Tap a barricade on the road, or Barricades in the base, to make it stronger, to weld on spikes made of scrap, or to slide it along the road. They stay when you evacuate.</p>
       </div>
       <div class="won-group"><h3>Supply lines</h3>
         <p class="won-p">Buildings that stand far enough along help each other. The cables between them light up when a line works.</p>
@@ -2800,7 +2811,7 @@ const Store = {
       unlocks: m.unlocks || { radio: false, qm: false }, auto: m.auto || { abil: true, qm: true },
       rec: m.rec || { kills: 0, bosses: 0, coins: 0, play: 0, falls: 0 }, tips: m.tips || {},
       set: m.set || {}, muted: !!m.muted, speed: m.speed || 1, buy: m.buy || 1,
-      lastSeen: Date.now(), rate: m.rate || 0, yard: m.yard || yardFresh(), parts: m.parts || partsFresh(), budmo: m.budmo || budFresh()
+      lastSeen: Date.now(), rate: m.rate || 0, yard: m.yard || yardFresh(), road: m.road || roadFresh(), parts: m.parts || partsFresh(), budmo: m.budmo || budFresh()
     };
   },
   data: null,
@@ -2825,6 +2836,7 @@ const Store = {
     d.plan = d.plan === d.wave ? d.plan : null;
     d.rush = !!d.rush;
     d.yard = yardNorm(d.yard);
+    d.road = roadNorm(d.road);
     d.parts = partsNorm(d.parts);
     d.budmo = budNorm(d.budmo);
     d.runBest = Math.max(d.wave, num(d.runBest, 1)); d.best = Math.max(d.runBest, num(d.best, 1));
@@ -2946,7 +2958,7 @@ function yardNorm(y){
   const d = yardFresh(), num = (v, f) => Number.isFinite(+v) ? +v : f;
   if (!y || typeof y !== 'object') return d;
   d.scrap = Math.max(0, num(y.scrap, 0)); d.plates = Math.max(0, Math.floor(num(y.plates, 0))); d.fast = Math.max(0, Math.floor(num(y.fast, 0)));
-  d.mode = JOBS[y.mode] || y.mode === 'auto' ? y.mode : 'auto';
+  d.mode = JOBS[y.mode] || y.mode === 'auto' || y.mode === 'off' ? y.mode : 'auto';
   d.job = y.job && JOBS[y.job.k] ? { k: y.job.k, t: clamp(num(y.job.t, 0), 0, JOBS[y.job.k].ms) } : null;
   if (y.made) for (const k in JOBS) d.made[k] = Math.max(0, Math.floor(num(y.made[k], 0)));
   d.seen = y.seen ? 1 : 0;
@@ -2971,9 +2983,10 @@ function yardGoal(){
 }
 function nextJob(){
   const Y = S.yard;
+  if (Y.mode === 'off') return null;
   if (Y.mode !== 'auto') return Y.scrap >= JOBS[Y.mode].in ? Y.mode : null;
   const g = yardGoal();
-  const np = g ? Math.max(0, g.p - Y.plates) * JOBS.plate.in : 1, nf = g ? Math.max(0, g.f - Y.fast) * JOBS.fast.in : 0;
+  const np = g ? Math.max(0, g.p - Y.plates) * JOBS.plate.in : 1, nf = g ? Math.max(0, g.f - Y.fast) * JOBS.fast.in : Y.fast < Y.plates * 0.6 ? 2 : 0;
   const k = nf > np ? 'fast' : 'plate';     // the bigger shortfall first; it waits for scrap rather than switching
   return Y.scrap >= JOBS[k].in ? k : null;
 }
@@ -3212,6 +3225,13 @@ function repairPart(sl){
   techXp(2 + 2 * q.g); SFX.play('clink'); Store.save();
   return true;
 }
+// rebuilt on the bench: one grade better, good as new
+const REGRADE = [{ p: 20, f: 15 }, { p: 60, f: 40 }, { p: 200, f: 120 }];
+function regradePart(sl){
+  const q = S.parts.eq[sl], c = q && REGRADE[q.g]; if (!c || bldLvl('workshop') < 3 || !canSteel(c)) return false;
+  paySteel(c); q.g++; q.c = 1; techXp(6 * q.g); SFX.play('win'); Store.save();
+  UI.banner(partName(q).toUpperCase(), PART_SLOTS[sl].fmt(PART_SLOTS[sl].b[q.g]) + ' at full condition', 2600); return true;
+}
 function fitPart(id){
   const P = S.parts, i = P.locker.findIndex(q => q.id === id); if (i < 0) return false;
   const q = P.locker[i], old = P.eq[q.s];
@@ -3381,7 +3401,7 @@ function bikeDrive(B, dt){
     B.d += B.dir * VEH.spd * B.v * k * dt;
     if (B.vodka) want += Math.sin(G.time * 0.0045) * 0.24;
     B.th += yawDiff(want, B.th) * (1 - Math.exp(-dt / 85));
-    if (B.dir < 0 && B.d <= 20){ B.d = 20; B.uT = BIKE_TURN; }
+    if (B.dir < 0){ const far = S.road.n ? bikeFar(B) : 20; if (B.d <= far){ B.d = Math.max(20, B.d); B.uT = BIKE_TURN; } }
   }
   roadAt(B.d, _bp);
   const lane = 3.4 + (B.vodka ? Math.sin(G.time * 0.0031) * 3.5 : 0);
@@ -3845,6 +3865,7 @@ function update(dt){
   updateMenders(dt);
   updateBossAbilities(dt);
   for (const z of G.zombies) if (!z.dead) updateZombie(z, dt);
+  roadTick(dt);
 
   // medic auras: soldiers near a medic fire faster
   const towers = allTowers();
@@ -4071,6 +4092,176 @@ function drawZap(p){
   }
 }
 
+/* ============================================================
+   BARRICADES. Up to three steel barriers across the road, open once the Workshop has its roof
+   (stage II). Zombies stop at one and have to break it down; leapers go over the top, exploders
+   and bosses hit it hard. When nothing has bitten it for a moment the crew mends it, and that
+   takes steel plates from the store. Spikes made of scrap hurt whatever bites. Everything here
+   stays when you evacuate; on a new road each barricade looks for a good place by itself.
+   ============================================================ */
+const BAR = { max: 3, base: 2, more: 0.8, steelAt: 5, armourAt: 10, gap: 10, row: 13, quiet: 2500, mend: 0.12, downMs: 9000, upAt: 0.3, spike: 0.06, spikeMax: 20, apart: 46 };
+const BAR_NEW = [{ p: 60, f: 40 }, { p: 150, f: 100 }, { p: 300, f: 200 }];
+const BAR_OWN = { i: -6, type: 'bar', T: { name: 'Barricade spikes' } };
+const BAR_NAME = ['Scrap barricade', 'Steel barricade', 'Armoured barricade'];
+const roadOpen = () => bldLvl('workshop') >= 2;
+const roadFresh = () => ({ n: 0, lvl: 1, spk: 0, fix: true, owe: 0, bars: [] });
+const barMake = o => { for (const n of ['x', 'y', 'side', 'key', 'shk', 'hitAt', 'wrk', 'born']) Object.defineProperty(o, n, { value: undefined, writable: true, enumerable: false }); return o; };      // not part of the save
+const barFresh = () => barMake({ k: 1, d: 0, lay: 0, out: false, down: 0 });
+function roadNorm(r){
+  const d = roadFresh(), n = (v, f) => Number.isFinite(+v) ? +v : f;
+  if (!r || typeof r !== 'object') return d;
+  d.n = clamp(Math.floor(n(r.n, 0)), 0, BAR.max); d.lvl = Math.max(1, Math.floor(n(r.lvl, 1))); d.spk = clamp(Math.floor(n(r.spk, 0)), 0, BAR.spikeMax);
+  d.fix = r.fix !== false; d.owe = clamp(n(r.owe, 0), 0, 1);
+  for (let i = 0; i < d.n; i++){ const b = (Array.isArray(r.bars) && r.bars[i]) || {}; d.bars.push(barMake({ k: clamp(n(b.k, 1), 0, 1), d: Math.max(0, n(b.d, 0)), lay: Math.floor(n(b.lay, 0)), out: !!b.out, down: clamp(n(b.down, 0), 0, BAR.downMs) })); }
+  return d;
+}
+const barGrade = (L = S.road.lvl) => L >= BAR.armourAt ? 2 : L >= BAR.steelAt ? 1 : 0;
+const barShare = (L = S.road.lvl) => BAR.base + BAR.more * (L - 1);          // of the bunker's own health
+const barMax   = (L = S.road.lvl) => baseMax() * barShare(L);
+const barMend  = (L = S.road.lvl) => Math.round(4 + L / 2);                                 // plates for a repair from nothing
+const five = v => Math.round(v / 5) * 5;
+const barLvlCost = L => ({ p: five(40 * Math.pow(1.22, L - 1)), f: five(25 * Math.pow(1.22, L - 1)) });
+const spikeCost  = L => five(60 * Math.pow(1.25, L));
+const spikeCut   = (L = S.road.spk) => BAR.spike * L;                        // of what an ordinary walker of the wave can take, per bite
+const canSteel = c => S.yard.plates >= c.p && S.yard.fast >= c.f;
+const paySteel = c => { S.yard.plates -= c.p; S.yard.fast -= c.f; };
+
+/* ---------- where one can stand: a straight stretch, clear of corners, wire and the others ---------- */
+const _w1 = { x: 0, y: 0 }, _w2 = { x: 0, y: 0 }, _w3 = { x: 0, y: 0 };
+function barFits(d, me, apart = BAR.apart){
+  if (d < 56 || d > PATH_LEN - 40) return false;
+  pathAt(d - 19, _w1); pathAt(d + 19, _w2); pathAt(d, _w3);
+  if (Math.abs(_w2.x - _w1.x) > 1 && Math.abs(_w2.y - _w1.y) > 1) return false;
+  if (_w3.x > 372 || _w3.y < FIELD.y + 22 || _w3.y > FIELD.y + FIELD.h - 16) return false;
+  if (S.cmd.wire) for (let i = 0; i < wireCoils(); i++) if (Math.abs(d - wireD(i)) < 23) return false;
+  for (const b of S.road.bars) if (b !== me && b.lay === LAYOUT && b.d > 0 && Math.abs(b.d - d) < apart) return false;
+  return true;
+}
+// how much of the squad's fire falls on whoever stands in front of it
+function barCover(d){
+  pathAt(d - 16, _w3); let v = 0, all = 0;
+  for (const t of TW){ const q = dps(t.st, t.type) + (t.T.support ? 0 : 1e-6), r = Math.hypot(t.x - _w3.x, t.y - _w3.y) / t.st.range; all += q; if (r < 1) v += q * (r < .85 ? 1 : .7); }
+  return (all ? v / all : 0) + .06 * Math.min(1, roadCover(_w3.x, _w3.y, 110) / 200) - .05 * d / PATH_LEN;
+}
+function barPlace(b){
+  let best = 0, bv = -1e9;
+  for (const gap of [130, 80, BAR.apart]){ if (best) break; for (let d = 56; d < PATH_LEN - 40; d += 5) if (barFits(d, b, gap)){ const v = barCover(d); if (v > bv){ bv = v; best = d; } } }      // spread out, where the road allows it
+  b.d = best; b.lay = LAYOUT; b.key = '';
+}
+// slides it along the road; bends, coils and other barricades are stepped over
+function barShift(b, dir){
+  for (let d = b.d + dir * 4, i = 0; i < 80; i++, d += dir * 4) if (barFits(d, b)){ b.d = d; b.key = ''; return true; }
+  return false;
+}
+function barAt(b){                                                          // place and heading, worked out once
+  const key = b.lay + '|' + b.d; if (b.key !== key){ b.key = key; pathAt(b.d, _w1); pathAt(b.d - 9, _w2); b.x = _w1.x; b.y = _w1.y; const dx = _w2.x - _w1.x, dy = _w2.y - _w1.y; b.side = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 0 : 1) : dx > 0 ? 2 : 3; }
+  return b;
+}
+const barUp = b => !b.out && b.d > 0;
+// the next standing barricade on a zombie's way
+function barAhead(d){ let r = null; for (const b of S.road.bars) if (barUp(b) && b.d - 6 > d && (!r || b.d < r.d)) r = b; return r; }
+
+/* ---------- buying ---------- */
+function barBuild(){
+  const R = S.road, c = BAR_NEW[R.n]; if (!c || !roadOpen() || !canSteel(c)) return false;
+  paySteel(c); const b = barFresh(); R.bars.push(b); R.n++; barPlace(b); barAt(b); b.born = G.time;
+  puff(b.x, b.y, '#d7bd84', 14); SFX.play('deploy'); Store.save(); return true;
+}
+function barLevel(){
+  const R = S.road, c = barLvlCost(R.lvl); if (!R.n || !canSteel(c)) return false;
+  const g = barGrade(); paySteel(c); R.lvl++; SFX.play('clink');
+  if (barGrade() > g){ for (const b of R.bars) if (barUp(b)) puff(barAt(b).x, b.y, '#d7bd84', 12); UI.banner(BAR_NAME[barGrade()].toUpperCase() + 'S', barGrade() === 1 ? 'Welded plates in place of the scrap' : 'Thick plate on concrete, with hedgehogs at both ends', 2800); SFX.play('win'); }
+  Store.save(); return true;
+}
+function barSpikes(){
+  const R = S.road, c = spikeCost(R.spk); if (!R.n || R.spk >= BAR.spikeMax || S.yard.scrap < c) return false;
+  S.yard.scrap -= c; R.spk++; SFX.play('clink'); Store.save(); return true;
+}
+
+/* ---------- the fight ---------- */
+// a zombie stands at barricade b and goes for it
+function barBite(z, b, dt){
+  const T = z.T, w = z.w || G.wave;
+  z.face = b.side === 2 ? -1 : b.side === 3 ? 1 : z.face; z.barT = (z.barT || 0) + dt;
+  if (T.explode){ barHurt(b, T.dmg * biteMul(w) * 2.5); killZombie(z, null, true); return; }
+  if (z.cd > 0) return;
+  z.cd = T.rof; z.lunge = 140;
+  const dmg = T.dmg * biteMul(w) * (1 + z.barT / 9000) * (T.isBoss ? 1.8 : 1);
+  if (T.ranged){ G.shots.push({ k: 'acid', x: z.x, y: z.y - 6, tx: b.x + (Math.random() - .5) * 12, ty: b.y - 6, sp: 0.17, dmg, life: 3000, bar: b }); SFX.play('acid'); return; }
+  barHurt(b, dmg); SFX.play('bite');
+  if (S.road.spk && !b.out){ if (G.fx.length < 300) puff(z.x, z.y - 4, '#8c2f22', 1); hurtZombie(z, spikeCut() * hpMul(w), BAR_OWN, 'wire'); }
+}
+function barHurt(b, dmg){
+  if (b.out) return;
+  b.hitAt = G.time; b.shk = 200; b.k -= dmg * (emOn() ? EM.bite : 1) * trait('bite') / barMax();
+  if (G.fx.length < 300 && Math.random() < .5) puff(b.x + (Math.random() - .5) * 26, b.y - 4, barGrade() ? '#b9c2c8' : '#a37a46', 1);
+  if (b.k > 0) return;
+  b.k = 0; b.out = true; b.down = BAR.downMs; S.rec.bars = (S.rec.bars || 0) + 1;
+  puff(b.x, b.y, '#8d6e63', 16); puff(b.x, b.y, '#9aa3a8', 8); G.shake = Math.max(G.shake, 4); SFX.play('boom');
+  G.pops.push({ x: b.x, y: b.y - 22, txt: 'BREACHED', t: 0, T: 1300, rank: true });
+}
+function roadTick(dt){
+  const R = S.road; if (!R.n) return;
+  for (const b of R.bars){
+    if (b.lay !== LAYOUT){ barPlace(b); if (b.out && b.k < BAR.upAt) b.k = BAR.upAt; b.out = false; b.down = 0; }
+    barAt(b); if (b.shk > 0) b.shk -= dt;
+    if (b.down > 0){ b.down -= dt; continue; }
+    if (b.k >= 1 || !R.fix || G.time - (b.hitAt === undefined ? -1e9 : b.hitAt) < BAR.quiet) continue;
+    // nobody works with a zombie at his elbow, and a new wall never goes up through one
+    if (b.out && G.zombies.some(z => !z.dead && z.d > b.d - 40 && z.d < b.d + 18)) continue;
+    if (S.yard.plates < 1){ if (!R.dry){ R.dry = 1; UI.banner('OUT OF STEEL', 'The barricades wait for plates from the forge', 2800); } continue; }
+    const add = Math.min(1 - b.k, BAR.mend * dt / 1000); b.k += add; R.owe += add * barMend(); b.wrk = G.time;
+    while (R.owe >= 1 && S.yard.plates > 0){ R.owe--; S.yard.plates--; S.rec.steel = (S.rec.steel || 0) + 1; R.dry = 0; }
+    if (b.out && b.k >= BAR.upAt){ b.out = false; puff(b.x, b.y, '#d7bd84', 10); SFX.play('deploy'); }
+    if (!REDUCED && G.fx.length < 260 && Math.random() < dt / 260) G.fx.push({ k: 'glint', x: b.x + (Math.random() - .5) * (b.side < 2 ? 30 : 8), y: b.y - 4 - Math.random() * 8 + (b.side < 2 ? 0 : (Math.random() - .5) * 22), vy: -0.02, life: 420, max: 600 });
+  }
+}
+// the patrol does not open the gate into a crowd: it turns round behind the first barricade that is under attack
+function bikeFar(B){
+  let far = 20; for (const b of S.road.bars) if (barUp(b) && b.d < B.d + 6 && b.d + 36 > far){ let n = 0; for (const z of G.zombies) if (!z.dead && z.d > b.d - 64 && z.d < b.d) n++; if (n > 1) far = b.d + 36; }
+  return far;
+}
+
+const barIcon = k => svgDoc(64, 64, artPic('bar_ic' + k, 2, 8, 60, 50));
+/* ---------- drawing ---------- */
+const BRD = { img: null, busy: false };
+function barLoad(){ if (BRD.img || BRD.busy) return; BRD.busy = true; loadImg(BAR_ART.src).then(i => { BRD.img = i; yardKey = ''; }).catch(() => {}); }
+function barCell(c, g, dm, side, x, y, s = 1, sy0 = 0, sy1 = 1){
+  const A = BAR_ART, i = g < 0 ? 48 + side : (g * 4 + dm) * 4 + side, q = A.px, cw = A.w * q, ch = A.h * q, a = Math.round(ch * sy0), b = Math.round(ch * sy1);
+  c.drawImage(BRD.img, i % A.cols * cw, Math.floor(i / A.cols) * ch + a, cw, b - a, x - A.ax * s, y - A.ay * s + a / q * s, A.w * s, (b - a) / q * s + (sy1 < 1 ? .05 : 0));
+}
+const BAR_CUTS = 5;
+function barUnits(list){
+  const R = S.road; if (!R.n) return; if (!BRD.img){ barLoad(); return; }
+  for (const b of R.bars){
+    if (!(b.d > 0) || b.lay !== LAYOUT) continue; barAt(b);
+    if (b.side < 2 || b.out) list.push({ bar: b, s: -1, y: b.out ? b.y - 13 : b.y + (b.side ? -1 : 2) });
+    else for (let s = 0; s < BAR_CUTS; s++) list.push({ bar: b, s, y: b.y - BAR_ART.ay + (s + .5) * BAR_ART.h / BAR_CUTS + 7 });
+  }
+}
+function drawBar(u){
+  const b = u.bar, g = barGrade(), dm = b.out ? 3 : b.k > .72 ? 0 : b.k > .36 ? 1 : 2, sd = b.side; let x = b.x, y = b.y;
+  if (b.shk > 0 && !REDUCED){ const a = Math.min(1, b.shk / 200) * .9; if (sd < 2) y += Math.sin(G.time * .08) * a; else x += Math.sin(G.time * .08) * a; }
+  // pulled aside to let the patrol through
+  const B = G.bike; if (B && !b.out){ const k = clamp((36 - Math.abs(B.d - b.d)) / 18, 0, 1); if (k > 0){ const o = 30 * k * k * (3 - 2 * k) * coilSide({ v: sd > 1, x: b.x, y0: b.y }); if (sd > 1) y -= o; else x += o; } }
+  const drop = b.born !== undefined && !REDUCED ? clamp((G.time - b.born) / 260, 0, 1) : 1; if (drop < 1) y -= (1 - drop) * (1 - drop) * 26;
+  const r0 = u.s < 0 ? 0 : u.s / BAR_CUTS, r1 = u.s < 0 ? 1 : (u.s + 1) / BAR_CUTS, sp = S.road.spk > 0 && !b.out;
+  if (sp && sd === 1) barCell(ctx, -1, 0, sd, x, y, 1, r0, r1);
+  barCell(ctx, g, dm, sd, x, y, 1, r0, r1);
+  if (sp && sd !== 1) barCell(ctx, -1, 0, sd, x, y, 1, r0, r1);
+}
+// health over a damaged one, and a ring round the one being moved
+function drawBarHp(){
+  for (const b of S.road.bars){
+    if (!(b.d > 0) || b.lay !== LAYOUT) continue;
+    const sel = UI.sheetKind === 'road' && !YV.on && G.sel && G.sel.bar === b;
+    if (sel){ ctx.save(); ctx.strokeStyle = 'rgba(255,214,110,.9)'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -G.time * .02; ctx.beginPath(); ctx.ellipse(b.x, b.y + 1, b.side < 2 ? 27 : 17, b.side < 2 ? 14 : 23, 0, 0, 6.28); ctx.stroke(); ctx.restore(); }
+    if (b.k >= .995 && !b.out) continue;
+    const y = b.y - (b.side < 2 ? 21 : 28), w = 30; ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(b.x - w / 2 - .8, y, w + 1.6, 3.6);
+    ctx.fillStyle = b.out ? '#8a94a0' : b.k > .36 ? '#d4a13d' : '#c94a3a'; ctx.fillRect(b.x - w / 2, y + .8, w * (b.down > 0 ? 0 : b.k), 2);
+  }
+}
+
 function updateZombie(z, dt){
   z.hurt = Math.max(0, z.hurt - dt); z.cd -= dt;
   if (z.lunge > 0) z.lunge -= dt;
@@ -4092,13 +4283,17 @@ function updateZombie(z, dt){
     const i = wireAt(z);
     if (i >= 0){ sp *= wireMul(z); if (z.d < stopAt && wireBite(z, i, Math.min(sp * dt, stopAt - z.d))) return; }
   }
-  if (z.d < stopAt){
+  // a standing barricade is as far as the road goes; they crowd up in front of it
+  const bar = S.road.n ? barAhead(z.d) : null; let goal = stopAt;
+  if (bar) goal = Math.min(stopAt, bar.d - BAR.gap - (z.bq === undefined ? z.bq = Math.random() * BAR.row : z.bq) - Math.max(0, T.r - 8) * 0.5 - (T.ranged ? 34 : 0));
+  if (z.d < goal){
     z.moving = true;
-    z.d = Math.min(stopAt, z.d + sp * dt);
+    z.d = Math.min(goal, z.d + sp * dt);
     z.walk += sp * dt * 0.33 * (GAIT[z.t] || 1);              // feet keep pace with the ground: chilled ones trudge, storms make them run
   } else z.moving = false;
   placeZombie(z);
   if (z.moving) return;
+  if (goal < stopAt){ barBite(z, bar, dt); return; }
   z.face = -1;
   if (T.explode){ hitBase(T.dmg * biteMul(z.w || G.wave)); killZombie(z, null, true); return; }
   // a zombie left alone at the bunker gets angrier, so a stand-off always ends
@@ -4251,7 +4446,7 @@ function updateShots(dt){
       explode(b.tx, b.ty, b.splash, b.dmg, b.own, 'blast', b.small);
       if (b.cluster) for (let k = 0; k < 3; k++){ const ca = k * 2.094 + Math.random(); explode(b.tx + Math.cos(ca) * b.splash * 0.9, b.ty + Math.sin(ca) * b.splash * 0.9, b.splash * 0.55, b.dmg * 0.5, b.own, 'blast', true); }
     }
-    else if (b.k === 'acid'){ hitBase(b.dmg); puff(b.tx, b.ty, '#b8f03c', 6); }
+    else if (b.k === 'acid'){ if (b.bar) barHurt(b.bar, b.dmg); else hitBase(b.dmg); puff(b.tx, b.ty, '#b8f03c', 6); }
     else if (b.tgt && !b.tgt.dead){
       const z = b.tgt, kind = b.k === 'snipe' ? 'snipe' : 'bullet', shielded = z.shield > 0;
       knock(z, b.k === 'snipe' ? 4 : 1.5);
@@ -4268,7 +4463,10 @@ function updateShots(dt){
     }
   }
 }
-function knock(z, amt){ z.d -= z.T.big ? amt * 0.2 : amt; }
+const ENTRY = 20;                                    // this far in, a zombie is on the map and in everyone's sights
+function knock(z, amt){                                // the more it has been pushed about, the harder it digs in
+  const k = amt * (z.T.big ? 0.2 : 1) / (1 + (z.kn || 0) / 45); z.kn = (z.kn || 0) + k; z.d = Math.max(Math.min(z.d, ENTRY), z.d - k);
+}
 
 /* Damage kinds: 'bullet' (rifles, machine guns, pistols, frost, your gun),
    'snipe', 'blast' (shells, exploders), 'fire' and 'air' (airstrikes).
@@ -4696,7 +4894,7 @@ function evacuate(){
   const gain = medalsFor(S.runBest);
   if (!gain) return 0;
   const keep = { best: S.best, medals: S.medals + gain, cards: S.cards, stars: S.stars, tours: S.tours + 1, unlocks: S.unlocks, auto: S.auto, rec: S.rec, daily: S.daily, asc: S.asc, train: trainAfterEvac(),
-    tips: S.tips, set: S.set, muted: S.muted, speed: S.speed, buy: S.buy, rush: S.rush, yard: S.yard, parts: S.parts, budmo: S.budmo, rate: 0 };
+    tips: S.tips, set: S.set, muted: S.muted, speed: S.speed, buy: S.buy, rush: S.rush, yard: S.yard, road: S.road, parts: S.parts, budmo: S.budmo, rate: 0 };
   Store.data = Store.fresh(keep); Store.normalize();
   TW = []; MG.t = 0; mgStop();
   resetRuntime(); Store.save();
@@ -4817,7 +5015,7 @@ const Menu = {
       ['Zombies destroyed', fmt(R.kills)], ['Bosses destroyed', fmt(R.bosses)], ['Bunker overrun', fmt(R.falls || 0)],
       ['Coins earned', fmt(R.coins)], ['Medals held', fmt(S.medals)], ['Card levels', cards], ['Time in the field', fmtTime(R.play / 1000)],
       ...TRAIN_IDS.map(id => [TRAIN_STATS[id].name, 'level ' + S.train.lvl[id] + ' · +' + trainTxt(trainPct(id)) + '%']), ['Range drills finished', fmt(S.train.drills)], ['Best range drill', trainTxt(S.train.best) + ' XP'],
-      ['Emissions survived', fmt(R.emissions || 0)], ['Gun parts found', fmt(S.parts.found)], ['Bike trips', fmt(S.yard.veh.runs)], ['Budmo', 'level ' + S.budmo.lvl], ['Vodka rallies', fmt(S.budmo.rallies)], ['Hangovers', fmt(S.budmo.hangovers)], ['Technician', 'level ' + S.parts.tech.lvl], ['Scrap collected', fmt(R.scrap || 0)], ['Steel plates made', fmt(S.yard.made.plate)], ['Fastener boxes made', fmt(S.yard.made.fast)],
+      ['Emissions survived', fmt(R.emissions || 0)], ['Barricades torn down', fmt(R.bars || 0)], ['Plates used on repairs', fmt(R.steel || 0)], ['Gun parts found', fmt(S.parts.found)], ['Bike trips', fmt(S.yard.veh.runs)], ['Budmo', 'level ' + S.budmo.lvl], ['Vodka rallies', fmt(S.budmo.rallies)], ['Hangovers', fmt(S.budmo.hangovers)], ['Technician', 'level ' + S.parts.tech.lvl], ['Scrap collected', fmt(R.scrap || 0)], ['Steel plates made', fmt(S.yard.made.plate)], ['Fastener boxes made', fmt(S.yard.made.fast)],
       ...BLD_IDS.map(id => [BLD[id].name, S.yard.bld[id].lvl ? 'stage ' + toRoman(S.yard.bld[id].lvl) + ' of ' + toRoman(BLD[id].stages.length) : 'ruined'])];
     $('recStats').innerHTML = rows.map(([k, v]) => `<div class="won-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   },
@@ -5199,6 +5397,8 @@ const ART = {
 
 Object.assign(ART, { coil_h0: [44,22,20,15,'@@coil_h0.webp@@'], coil_v0: [22,50,9,29,'@@coil_v0.webp@@'], coil_h1: [44,22,20,15,'@@coil_h1.webp@@'], coil_v1: [22,50,9,29,'@@coil_v1.webp@@'], coil_h2: [44,22,20,15,'@@coil_h2.webp@@'], coil_v2: [22,50,9,29,'@@coil_v2.webp@@'] });
 const BIKE_ART = {"n":24,"w":46,"h":42,"ax":23,"ay":28,"px":4,"seat":[[-1.0,-10.39],[0.38,-10.45],[1.73,-10.26],[2.97,-9.84],[4.0,-9.23],[4.76,-8.46],[5.2,-7.58],[5.28,-6.66],[5.0,-5.75],[4.38,-4.92],[3.47,-4.23],[2.31,-3.72],[1.0,-3.43],[-0.38,-3.38],[-1.73,-3.56],[-2.97,-3.98],[-4.0,-4.59],[-4.76,-5.36],[-5.2,-6.24],[-5.28,-7.17],[-5.0,-8.07],[-4.38,-8.9],[-3.47,-9.59],[-2.31,-10.1]],"a0":"@@patrol_turn0.webp@@","a1":"@@patrol_turn1.webp@@","a2":"@@patrol_turn2.webp@@","p":"@@patrol_plating.webp@@","m0":"@@patrol_mask0.webp@@","m1":"@@patrol_mask1.webp@@"};
+Object.assign(ART, { bar_ic0: [41.5,18.25,0,0,'@@bar_ic0.webp@@'], bar_ic1: [39.5,18.0,0,0,'@@bar_ic1.webp@@'] });
+const BAR_ART = {"w":54,"h":46,"ax":27,"ay":29,"px":4,"cols":8,"src":"@@road_barricades.webp@@"};
 const IMG = {};
 const artLoad = names => Promise.all(names.map(n => IMG[n] ? IMG[n] : ART[n] ? loadImg(ART[n][4]).then(i => (IMG[n] = i)) : null));
 // draw a piece with its foot at (x, y)
@@ -5600,9 +5800,13 @@ function stepPan(dt){
 const isFocus = t => CAM.z > 1.15 && G.sel && G.sel.t === t;
 function camTarget(){
   const t = G.sel && G.sel.t;
-  if (UI.sheetKind === 'bld' && G.sel && G.sel.b && YV.on){
+  if ((UI.sheetKind === 'bld' || UI.sheetKind === 'road') && G.sel && G.sel.b && YV.on){
     const P = YARD_POS[G.sel.b], z = REDUCED ? 1.35 : P.z || 1.62, ax = W / 2, ay = (80 + (UI.sheetTop || 420)) / 2 + 6;
     return { fx: clamp(P.cx + PAN, ax / z - 34, W - (W - ax) / z + 70), fy: clamp(P.cy, ay / z, H - (H - ay) / z), ax, ay, z };
+  }
+  if (UI.sheetKind === 'road' && G.sel && G.sel.bar && !YV.on && G.sel.bar.d > 0){
+    const b = barAt(G.sel.bar), z = REDUCED ? 1.25 : 1.45, ax = W / 2, ay = (78 + (UI.sheetTop || 420)) / 2;
+    return { fx: clamp(b.x, ax / z, W - (W - ax) / z), fy: clamp(b.y, ay / z, H - (H - ay) / z), ax, ay, z };
   }
   if (t && UI.sheetKind === 'tower' && isLive(t)){
     const z = REDUCED ? 1.5 : FOCUS_Z, ax = W / 2, ay = (78 + (UI.sheetTop || 420)) / 2;
@@ -5694,10 +5898,11 @@ function render(){
     for (const t of TW){ ctx.beginPath(); ctx.ellipse(t.x, t.y + 8, 12, 6, 0, 0, 6.28); ctx.stroke(); }
   }
 
-  const units = UNITS_Z; units.length = 0; for (const z of G.zombies) units.push(z); for (const t of TW) units.push(t); coilUnits(units); if (G.bike) units.push(G.bike);
+  const units = UNITS_Z; units.length = 0; for (const z of G.zombies) units.push(z); for (const t of TW) units.push(t); coilUnits(units); barUnits(units); if (G.bike) units.push(G.bike);
   units.sort((a, b) => a.y - b.y);
   for (const u of units){
     if (u.coil !== undefined) drawCoil(u);
+    else if (u.bar) drawBar(u);
     else if (u === G.bike) drawBike();
     else if (u.hp !== undefined) drawZombie(u);
     else if (u.T.big) drawTank(u);
@@ -5707,6 +5912,7 @@ function render(){
   if (UI.build) drawGhost();
   if (G.plan) drawPlanSel();
   for (const z of G.zombies) drawZombieHp(z);
+  if (S.road.n) drawBarHp();
   for (const t of TW) drawBadge(t, t.x, t.y + 13);
 
   drawShots();
@@ -5749,6 +5955,7 @@ const YARD_POS = {
   bike:     { x: -76,  y: 440, s: 47, cx: -76,  cy: 428, hw: 30, up: 30, z: 2 },
   range:    { x: -244, y: 556, s: 1.06, cx: -238, cy: 538, hw: 46, up: 36 },
   fire:     { x: -150, y: 356, s: 1,   cx: -150, cy: 346, hw: 26, up: 24 },
+  road:     { x: -106, y: 520, s: 1,   cx: -106, cy: 512, hw: 32, up: 28 },
   bunker:   { x: 53,   y: 408, s: 1,   cx: 42,   cy: 360, hw: 46, up: 96 }
 };
 // a spot on a building's picture, given in shares of its width, so lights and smoke move and shrink with it
@@ -5758,7 +5965,7 @@ const YARD_ART = ['fuel', 'range', 'gener', 'fire', 'gate', 'pole', 'hedge', ...
 let yardCv = null, yctx = null, YSK = 1;
 const stockTier = (n, a, b) => n >= b ? 2 : n >= a ? 1 : n > 0 ? 0 : -1;
 const yardState = () => { const Y = S.yard; return [staticTheme, staticTier, themeCycle(G.wave), ...BLD_IDS.map(id => Y.bld[id].lvl + (Y.bld[id].t > 0 ? 'w' : '')), bikeHome() ? 1 : 0,
-  stockTier(Y.scrap, 60, 400), stockTier(Y.plates, 8, 40), stockTier(Y.fast, 10, 50), Y.veh.fuel > 0 && bldLvl('bike') >= 1 ? 1 : 0, trainOpen() ? 1 : 0, YSK].join('|'); };
+  stockTier(Y.scrap, 60, 400), stockTier(Y.plates, 8, 40), stockTier(Y.fast, 10, 50), S.road.n ? barGrade() + 1 : 0, BRD.img ? 1 : 0, Y.veh.fuel > 0 && bldLvl('bike') >= 1 ? 1 : 0, trainOpen() ? 1 : 0, YSK].join('|'); };
 const bikeHome = () => !S.yard.veh.mis && !G.bike;
 // trodden paths between the doors, wearing thin toward each end; the one to the bunker runs on under the front map
 const YARD_PATHS = [[-150, 372, -60, 402, 20, 388, 7], [-144, 360, -118, 318, -74, 282, 6.5], [-160, 360, -186, 316, -212, 280, 6.5], [-164, 372, -190, 420, -220, 450, 6.5], [-140, 374, -108, 420, -82, 444, 5], [-214, 452, -196, 500, -226, 536, 5]];
@@ -5798,6 +6005,8 @@ function buildYardCv(){
   if (bx >= 0) add(341, () => put(c, 'boxes' + bx, -280, 341, .74));
   add(352, () => put(c, 'fire', hub.x, hub.y, 1.02));
   if (trainOpen()) add(YARD_POS.range.y, () => put(c, 'range', YARD_POS.range.x, YARD_POS.range.y - 8, YARD_POS.range.s));
+  { const P = YARD_POS.road; if (!BRD.img) barLoad();
+    add(P.y, () => { if (S.road.n && BRD.img) barCell(c, barGrade(), 0, 0, P.x, P.y - 3, 1); else { put(c, 'hedge', P.x - 8, P.y, .8); put(c, 'plates1', P.x + 16, P.y + 1, .66); } }); }
   if (Y.veh.fuel > 0 && lv('bike') >= 1) add(462, () => put(c, 'fuel', -34, 446, .7));
   add(276, () => put(c, 'gener', -140, 276, .8));
   add(226, () => put(c, 'pole', -166, 226, 1.05)); add(400, () => put(c, 'pole', -168, 424, 1.05));
@@ -5874,7 +6083,7 @@ function drawCables(){
 const CREW = [   // [sprite, home x, home y, how far it strolls, when it is there]
   ['rifleman', -176, 352, 0, () => true], ['gunner', -124, 356, 0, () => S.towers.length > 3],
   ['medic', -158, 332, 0, () => S.best >= 9 && !emOn()], ['rifleman', -60, 368, 28, () => bldLvl('workshop') >= 1],
-  ['grenadier', -150, 506, 40, () => bldLvl('shelter') >= 2 && !emOn()], ['rifleman', -282, 502, 24, () => bldLvl('shelter') >= 3 && !emOn()]
+  ['grenadier', -188, 494, 22, () => bldLvl('shelter') >= 2 && !emOn()], ['rifleman', -282, 502, 24, () => bldLvl('shelter') >= 3 && !emOn()]
 ];
 function drawCrew(){
   for (let i = 0; i < CREW.length; i++){
@@ -7055,12 +7264,13 @@ function drawNight(){
   for (const p of G.fx) if (p.k === 'boom') hole(p.x, p.y, p.r * 2.4, 0.9 * p.life / p.max);
   for (const b of G.shots) if (b.k === 'acid' || b.k === 'flame') hole(b.x, b.y, 18, 0.7);
   for (const R of G.raises) hole(R.x, R.y, 34, 0.7);
+  for (const b of S.road.bars) if (b.d > 0 && b.lay === LAYOUT) hole(b.x, b.y, 40, .62);
   if (staticTier >= 3) for (const [x, y] of BUNKER_LAMPS) hole(x, y + 12, 40, .7);
   const beam = spotStep(); if (beam) hole(beam.x, beam.y, 74, .92);
   bikeBeam(hole);
   for (const p of G.fx) if (p.k === 'zap') hole(p.x2, p.y2, 26, .8 * p.life / p.max);
   if (VIEW.l < 0){
-    hole(YARD_POS.fire.x, YARD_POS.fire.y, 86, .95); hole(-228, 242, 72, S.yard.job ? .85 : .6); hole(-64, 232, 62, .6); hole(-228, 418, 70, bldLvl('shelter') ? .8 : .45); hole(-76, 428, 50, .6); hole(-240, 540, 54, .5);
+    hole(YARD_POS.fire.x, YARD_POS.fire.y, 86, .95); hole(-228, 242, 72, S.yard.job ? .85 : .6); hole(-64, 232, 62, .6); hole(-228, 418, 70, bldLvl('shelter') ? .8 : .45); hole(-76, 428, 50, .6); hole(-240, 540, 54, .5); hole(-106, 512, 46, .5);
   }
   d.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCv, x0, y0, cw / NIGHT_K, ch / NIGHT_K);
@@ -7386,6 +7596,7 @@ const UI = {
     for (const z of G.zombies){ if (z.dead) continue; const d = Math.hypot(z.x - p.x, z.y - 4 - p.y); if (d < z.T.r + 16 && d < bzd){ bzd = d; bz = z; } }
     for (const t of TW){ const d = Math.hypot(t.x - p.x, t.y - p.y); if (d < 13 && d < btd){ btd = d; bt = t; } }
     if (bt && btd < bzd){ SFX.play('open'); UI.openTower(bt); return; }
+    if (!bz) for (const b of S.road.bars) if (b.d > 0 && b.lay === LAYOUT && Math.abs(p.x - b.x) < (b.side < 2 ? 22 : 14) && Math.abs(p.y - b.y + 4) < (b.side < 2 ? 15 : 22)){ UI.openRoad(b); return; }
     if (!bz && p.x > BASE.x - 6 && p.x < BASE.x + BASE.w + 6 && p.y > BASE.y - 24 && p.y < BASE.y + BASE.h + 6){ SFX.play('open'); UI.showArsenal(); return; }
     if (UI.sheetKind && !bz){ UI.closeSheet(); return; }
     if (p.y < FIELD.y - 10) return;
@@ -7817,7 +8028,7 @@ const UI = {
     const bar = mk('span', 'xpb', '<i></i>'); fr.querySelector('.rt').insertBefore(bar, fr.sub);
     fg.appendChild(fr);
     const seg = mk('div', 'seg yd-seg'); seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', 'What the forge makes');
-    for (const [k, l] of [['auto', 'AUTO'], ['plate', 'PLATES'], ['fast', 'FASTENERS']]){
+    for (const [k, l] of [['auto', 'AUTO'], ['plate', 'PLATES'], ['fast', 'FASTENERS'], ['off', 'REST']]){
       const b = mk('button', 'btn', l); b.setAttribute('role', 'radio'); b.dataset.k = k;
       b.addEventListener('click', () => { Y.mode = k; SFX.play('ui'); UI.refresh(); Store.save(); });
       seg.appendChild(b);
@@ -7954,7 +8165,8 @@ const UI = {
       r.classList.add('tr-row');
       const bar = mk('span', 'xpb', '<i></i>'); r.querySelector('.rt').insertBefore(bar, r.sub);
       if (q){
-        const btn = buyBtn(() => { const ok = repairPart(sl); return ok; }, 'raw'); r.appendChild(btn);
+        const btn = buyBtn(() => { const ok = repairPart(sl); return ok; }, 'raw'), up = q.g < 3 && bldLvl('workshop') >= 3 ? buyBtn(() => { const ok = regradePart(sl); if (ok) rebuild(); return ok; }, 'raw') : null;
+        if (up){ const c = REGRADE[q.g], act = mk('div', 'pt-act pt-two'); up.set('Make ' + GRADES[q.g + 1].name, `${ICON_PLATE}<span>${c.p}</span>${ICON_BOLT}<span>${c.f}</span>`, canSteel(c)); UI.upd.push(() => up.set('Make ' + GRADES[q.g + 1].name, `${ICON_PLATE}<span>${c.p}</span>${ICON_BOLT}<span>${c.f}</span>`, canSteel(c))); act.append(up, btn); r.appendChild(act); } else r.appendChild(btn);
         UI.upd.push(() => {
           const worn = q.c < PARTS.minCond;
           r.nm.textContent = `${partName(q)} · ${Math.floor(q.c * 100)}%`;
@@ -7982,7 +8194,7 @@ const UI = {
       act.append(fit, strip); r.appendChild(act); g.appendChild(r);
     }
     if (!list.length) g.appendChild(mk('p', 'note', 'The locker is empty. Spare parts land here; when it is full, the least useful one is stripped for scrap.'));
-    g.appendChild(mk('p', 'note', 'Parts fit every weapon and swap for free, no workbench needed. Condition drops while your gun fires; under 10% a part does nothing. Repairs cost fasteners from the forge. Parts and the Technician stay when you evacuate.'));
+    g.appendChild(mk('p', 'note', 'Parts fit every weapon and swap for free, no workbench needed. Condition drops while your gun fires; under 10% a part does nothing. Repairs cost fasteners from the forge. With the Workshop at stage III a fitted part can be rebuilt one grade better, all the way to Prototype. Parts and the Technician stay when you evacuate.'));
     box.appendChild(g);
   },
   buildArsenal(){
@@ -8346,6 +8558,8 @@ const TIPS = [
     text: 'You found a gun part. Tap GUN: under Field strip you can fit, repair or strip parts for scrap.' },
   { id: 'yard', when: () => !$('yardBtn').hidden && S.yard.scrap >= 30 && G.time > 15000, anchor: () => elAnchor($('yardBtn')),
     text: 'Zombies drop scrap now. Tap BASE: the forge turns it into steel plates and fasteners to rebuild the ruins.' },
+  { id: 'road', when: () => roadOpen() && !S.road.n && canSteel(BAR_NEW[0]) && !$('yardBtn').hidden && !UI.screen && G.time > 12000, anchor: () => elAnchor($('yardBtn')),
+    text: 'You have steel to spare. Tap BASE, then Barricades: put a barrier on the road and zombies have to break it down first.' },
   { id: 'rush', when: () => !S.rush && S.best >= 12 && !S.farm && TW.length >= 3 && G.waveTotal && G.waveKills >= G.waveTotal * 0.5 && G.waveAge <= G.rushBy && rushBlock() === null && !(G.boss && !G.boss.dead), anchor: () => elAnchor($('rushBtn'), true),
     text: 'Your squad is clearing waves fast. Turn on RUSH and the next wave rolls in while this one is still walking.' },
   { id: 'hold', when: () => S.rec.falls > 0 && S.farm, anchor: () => elAnchor($('modeBtn'), true),
@@ -8373,6 +8587,8 @@ const JOURNAL = [
   ['Red sky', () => S.rec.emissions > 0, 'The sky went red and the birds went quiet. The dead ran like they were late for something. Bertha said she has had worse Mondays.'],
   ['Snow', () => S.best >= 21, 'Frozen village. Every house has a table set for dinner. We eat in the bunker.'],
   ['The light', () => bldLvl('tower') >= 3, 'The searchlight works. On the first night it found forty of them, standing in the dark, facing us. We leave it on now.'],
+  ['The gate', () => S.road.n > 0, 'We welded a car door to a bed frame and stood it in the road. They hit it for a minute before one of them thought to be angry. I like that car door.'],
+  ['No way through', () => S.road.n >= 3, 'Three walls now. The mechanic paints a line on each one after a bad night. He has asked for more paint.'],
   ['The harbor', () => S.best >= 31, 'Containers stacked to the sky, and something knocking inside one of them. We drew straws. Then we agreed we had heard nothing.'],
   ['Budmo', () => S.budmo && S.budmo.rallies > 0, 'Issued the ration. Morale is excellent. Aim is not.'],
   ['New neighbours', () => bldLvl('shelter') >= 3, 'Eleven people live in the cellar. One is a baker. I have never seen a squad volunteer for guard duty so fast.'],
@@ -8454,12 +8670,15 @@ Object.assign(UI, {
     add('bunker', 'Bunker', 4, () => UI.openBld('bunker'));
     add('range', 'Range', 0, () => { SFX.play('open'); UI.showTraining(); });
     add('fire', 'Journal', 0, () => UI.openJournal());
+    add('road', 'Barricades', 0, () => UI.openRoad());
   },
   tagInfo(id){
     const Y = S.yard;
     if (id === 'bunker') return { pip: bunkerTier() + 1, txt: BUNKER_NAME[bunkerTier()], cls: '' };
     if (id === 'range') return { txt: 'Level ' + S.train.lvl[S.train.focus], hide: !trainOpen(), bar: S.train.xp[S.train.focus] / trainNeed(S.train.lvl[S.train.focus]) };
     if (id === 'fire'){ const n = journalOpen().length, seen = S.tips.jr || 0; return { txt: n > seen ? `${n - seen} new` : `${n} entries`, cls: n > seen ? 'can' : '' }; }
+    if (id === 'road'){ const R = S.road, up = R.bars.filter(barUp).length; if (!roadOpen() && !R.n) return { txt: 'Workshop II', cls: 'off' }; if (!R.n) return canSteel(BAR_NEW[0]) ? { txt: 'Ready to build', cls: 'can' } : { txt: `${BAR_NEW[0].p} plates to start` };
+      return { txt: up < R.n ? `${up} of ${R.n} standing` : `${BAR_NAME[barGrade()].split(' ')[0]} · level ${R.lvl}`, cls: up < R.n ? 'busy' : 'full' }; }
     const b = Y.bld[id], st = BLD[id].stages[b.lvl], V = Y.veh;
     if (!bldOpen(id)) return { pip: 0, txt: 'Wave ' + BLD[id].open, cls: 'off' };
     if (b.t > 0) return { pip: b.lvl, txt: 'Building · ' + fmtTime(Math.ceil(b.t / 1000)), bar: 1 - b.t / st.ms, cls: 'busy' };
@@ -8501,6 +8720,7 @@ Object.assign(UI, {
       if (Math.abs(p.x - P.cx) > P.hw || p.y > P.y + 6 || p.y < P.y - P.up) continue;
       if (id === 'range'){ if (!trainOpen()) return; SFX.play('open'); UI.showTraining(); return; }
       if (id === 'fire'){ UI.openJournal(); return; }
+      if (id === 'road'){ UI.openRoad(); return; }
       UI.openBld(id); return;
     }
     if (UI.sheetKind) UI.closeSheet();
@@ -8570,6 +8790,47 @@ Object.assign(UI, {
       const li = mk('li', '', `<b>${l.name}</b><span>${l.what}</span><small></small>`), sm = li.querySelector('small'); ul.appendChild(li);
       UI.upd.push(() => { const on = linkOn(l.id), t = on ? 'Connected' : 'Needs ' + linkNeed(l); li.className = on ? 'on' : ''; if (sm.textContent !== t) sm.textContent = t; });
     }
+  },
+  /* ---------- barricades: one panel, opened from the base or by tapping one on the road ---------- */
+  openRoad(bar){
+    SFX.play('open'); if (!roadOpen() && !S.road.n) bar = null;
+    const R = S.road, Y = S.yard; G.sel = YV.on ? { b: 'road' } : { bar: bar || R.bars[0] || null };
+    const cost = c => `${ICON_PLATE}<span>${c.p}</span>${ICON_BOLT}<span>${c.f}</span>`;
+    UI.sheet('road', 'Barricades', false, body => {
+      const info = mk('p', 'note top'); body.appendChild(info);
+      if (!roadOpen()){ info.textContent = 'Steel barriers across the road. Zombies stop at one and have to break it down while your squad shoots. The Workshop needs its roof first: stage II.'; return; }
+      R.bars.forEach((b, i) => {
+        const r = mk('div', 'row tap tr-row bar-row'); r.innerHTML = '<span class="rt"><b></b><span class="xpb"><i></i></span><small></small></span>'; r.tabIndex = 0; r.setAttribute('role', 'button');
+        const look = () => { if (YV.on) UI.setBase(false); G.sel = { bar: b }; UI.sheetKind = 'road'; };
+        r.addEventListener('click', () => { SFX.play('ui'); look(); });
+        const mv = mk('div', 'pt-act'); for (const [dir, name, path] of [[-1, 'Farther from the bunker', 'M19 12 H6 M11 5.5 L4.5 12 L11 18.5'], [1, 'Closer to the bunker', 'M5 12 H18 M13 5.5 L19.5 12 L13 18.5']]){
+          const m = mk('button', 'btn ghost bar-mv', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="square"/></svg>`); m.setAttribute('aria-label', name); m.title = name;
+          const step = n => { look(); let g = 0; while (g < Math.min(n, 3) && barShift(b, dir)) g++; if (g) barAt(b); return g; };
+          m.addEventListener('click', e => { e.stopPropagation(); if (step(1)) SFX.play('tick'); else SFX.play('denied'); Store.save(); }); Hold.on(m, step); mv.appendChild(m);
+        }
+        r.appendChild(mv); body.appendChild(r);
+        const nm = r.querySelector('b'), bar = r.querySelector('.xpb'), sm = r.querySelector('small');
+        UI.upd.push(() => {
+          nm.textContent = `Barricade ${i + 1}`; bar.firstChild.style.transform = `scaleX(${b.down > 0 ? 0 : b.k})`; bar.classList.toggle('low', b.out || b.k < .36);
+          const mending = G.time - (b.wrk || -1e9) < 300; sm.textContent = b.down > 0 ? 'Torn down. The crew starts when the road is clear' : b.out ? (mending ? 'Going back up' : Y.plates < 1 ? 'Torn down. No plates left' : R.fix ? 'Torn down. Waiting for a clear road' : 'Torn down. Repairs are off') : `${fmt(b.k * barMax())} / ${fmt(barMax())} health${mending ? ' · mending' : ''}`;
+          r.classList.toggle('on', !!(G.sel && G.sel.bar === b));
+        });
+      });
+      if (R.n < BAR.max){ const c = BAR_NEW[R.n], nb = buyBtn(() => { if (!barBuild()) return false; const b = R.bars[R.n - 1]; UI.setBase(false); UI.openRoad(b); return true; }, 'raw'); nb.classList.add('wide'); body.appendChild(nb); UI.upd.push(() => nb.set(R.n ? 'Build another one' : 'Build a barricade', cost(c), canSteel(c))); }
+      if (R.n){
+        const lr = UI.row(imgOf('i_barl', () => barIcon(0))), lb = buyBtn(barLevel, 'raw'); lr.appendChild(lb); body.appendChild(lr); Hold.on(lb, n => { let g = 0; while (g < Math.min(n, 1) && barLevel()) g++; return g; });
+        const sr = UI.row(imgOf('i_bars', () => barIcon(1))), sb = buyBtn(barSpikes, 'raw'); sr.appendChild(sb); body.appendChild(sr);
+        UI.upd.push(() => {
+          const L = R.lvl, c = barLvlCost(L), g = barGrade(), q = v => Math.round(v * 100) + '%';
+          lr.nm.textContent = `${BAR_NAME[g]} · level ${L}`; lr.sub.textContent = `Health ${q(barShare(L))} → ${q(barShare(L + 1))} of the bunker's${g < 2 ? `. ${BAR_NAME[g + 1].split(' ')[0]} at level ${g ? BAR.armourAt : BAR.steelAt}` : ''}`; lb.set('Stronger', cost(c), canSteel(c));
+          const sc = spikeCost(R.spk), mx = R.spk >= BAR.spikeMax; sr.nm.textContent = `Spikes · level ${R.spk}`; sr.sub.textContent = `Each bite costs a zombie ${R.spk ? Math.round(spikeCut() * 100) + '% → ' : ''}${mx ? '' : Math.round(spikeCut(R.spk + 1) * 100) + '%'} of a walker's health`;
+          if (mx) sb.set('Maxed', null, false, true); else sb.set(R.spk ? 'Sharpen' : 'Weld on', `${ICON_SCRAP}<span>${sc}</span>`, Y.scrap >= sc);
+        });
+        const fx = mk('button', 'btn ghost sell'); fx.style.width = '100%'; fx.addEventListener('click', () => { R.fix = !R.fix; SFX.play('ui'); UI.refresh(); Store.save(); }); body.appendChild(fx);
+        UI.upd.push(() => { fx.textContent = R.fix ? 'REPAIRS: ON' : 'REPAIRS: OFF'; fx.setAttribute('aria-pressed', String(R.fix)); });
+      }
+      UI.upd.push(() => { info.textContent = R.n ? `Mended with steel when nothing is biting, ${barMend()} plates for a full repair. In store: ${fmt(Y.plates)} plates, ${fmt(Y.fast)} fasteners, ${fmt(Y.scrap)} scrap.` : 'Zombies stop at a barricade and have to break it down while your squad shoots. The crew mends it with steel plates. It goes up where your soldiers shoot best, and you can slide it along the road afterwards.'; });
+    }, true);
   },
   openJournal(){
     SFX.play('open'); G.sel = null;
@@ -9078,6 +9339,7 @@ window.ZDI = {
           while (P.locker.length > 6) stripPart(P.locker.slice().sort((a, b) => partWorth(a) - partWorth(b))[0].id);
           for (const sl of PART_IDS){ const q = P.eq[sl]; if (q && q.c < 0.5 && S.yard.fast >= repairCost(q) + 20) repairPart(sl); }
         }
+        if (opts.road){ while (S.road.n < (opts.road === true ? 3 : opts.road) && barBuild()); if (S.road.n >= (opts.road === true ? 3 : opts.road)) while (S.road.lvl < (opts.roadLvl || 1e9) && S.yard.plates > 60 && barLevel()); if (S.road.n && S.yard.scrap > 200) barSpikes(); }
         for (const c of CMD) if (!cmdMaxed(c) && !(c.needs && !S.cmd[c.needs]) && S.coins >= cmdCost(c) * 3) buyCmd(c);
         for (let k = 0; k < 40; k++){ const c = cheapestUpgrade(); if (!c || S.coins < c.cost) break; levelUp(c.t, 1, true); }
         if (S.farm && G.baseHp >= baseMax() * 0.95 && G.time - (out.holdT || 0) > (opts.holdMs || 60000)){ S.farm = false; out.holdT = G.time; }

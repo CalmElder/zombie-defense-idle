@@ -368,3 +368,41 @@ static hit sc_wire(v3 p){ hit h={1e9,0}; float L=17.5f; { float b=box(sub(p,V(0,
     if(VAR==2){ for(int j=0;j<3;j++){ float y=3.6f+j*3.0f; float sag=.7f*(1-ss(0,8.4f,fabsf(fabsf(p.x)-8.4f)))*1.0f; U(&h,cap(V(p.x,p.y+sag,p.z),V(-L,y,1.6f),V(L,y,1.6f),.2f)*.8f,COPPER); }
       v3 z=sub(p,V(8.4f,6.6f,2.2f)); U(&h,rbox(z,2.0f,1.7f,.18f,.15f),SIGNM); } }
   return h; }
+
+// ---------- a barricade across the road, along x, its face toward +z. VAR = grade*10 + damage (0 whole, 1 dented, 2 battered, 3 wreck); 100 = spikes only
+typedef struct { float x, w, h; int m; float roll; } bpan;
+static const bpan BP[3][5]={
+  {{-14.6f,4.7f,12.2f,CORR,.035f},{-6.3f,4.2f,14.6f,PLATEM,-.045f},{1.6f,4.6f,11.4f,PLANK,.02f},{9.2f,3.9f,15.2f,RUST,-.03f},{15.9f,3.6f,11.2f,RED,.06f}},
+  {{-14.3f,4.9f,13.6f,PLATEM,.0f},{-4.8f,4.7f,14.6f,PLATEM,.012f},{4.8f,4.7f,14.4f,PLATEM,-.01f},{14.3f,4.9f,13.6f,PLATEM,.0f},{0,0,0,0,0}},
+  {{-14.2f,5.0f,16.2f,PLATEM,.0f},{-4.8f,4.75f,17.2f,PLATEM,.0f},{4.8f,4.75f,17.2f,PLATEM,.0f},{14.2f,5.0f,16.2f,PLATEM,.0f},{0,0,0,0,0}}};
+static hit sc_barr(v3 p){ hit h={1e9,0};
+  { float b=box(sub(p,V(0,8,0)),24,13,15); if(b>5){ h.d=b-1; return h; } }
+  if(VAR>=100){ for(int i=0;i<7;i++){ float x=-16.2f+i*5.4f+(h1(i,3,1)-.5f)*1.4f, y=(i&1)?9.6f:5.6f, l=7.4f+h1(i,5,2)*1.8f; v3 a=V(x,y,.6f), e=V(x+(h1(i,7,7)-.5f)*3.4f,VAR==101?y-.6f+h1(i,1,9)*1.2f:y+6.4f+h1(i,1,9)*1.8f,VAR==101?l+1.6f:l); U(&h,cap2(p,a,e,1.15f,.16f)*.9f,STEEL); U(&h,cylz(sub(p,V(x,y,1.3f)),1.35f,.3f),RUST); }
+    U(&h,cap(p,V(-18,5.0f,1.0f),V(18,5.0f,1.0f),.5f),STEEL); return h; }
+  int g=VAR/10, dm=VAR%10; int n=g==0?5:4; float th=g==2?.95f:.42f;
+  if(dm==3){ // torn down: sheets on the ground, bent props, spilled bags
+    for(int i=0;i<n;i++){ bpan b=BP[g][i]; float a=(h1(i,2,g)-.5f)*1.7f; v3 q=sub(p,V(b.x*.92f+(h1(i,4,1)-.5f)*4,1.0f+h1(i,6,1)*1.5f,(h1(i,8,3)-.5f)*13)); q=ry(q,a); q=rx(q,(h1(i,9,2)-.5f)*.36f); q=rz(q,(h1(i,3,8)-.5f)*.4f);
+      q.y+=.9f*sinf(q.x*.5f+i)*.5f; float s=rbox(q,b.w,th,b.h*.42f,.2f); U(&h,s*.8f,b.m); }
+    for(int k=-1;k<2;k++) U(&h,cap(p,V(k*12-2,.6f,-5.5f),V(k*11+3,4.2f+k,1.5f),.8f),g?STEEL:WOOD);
+    { v3 q=sub(p,V(-9,0,6)); q=ry(q,.5f); U(&h,bags(q,5,1,5.0f,2.7f,2.4f),BAG); } { v3 q=sub(p,V(12,0,5)); q=ry(q,-.4f); U(&h,bags(q,5.5f,1,5.0f,2.7f,2.4f),BAG); }
+    return h; }
+  for(int i=0;i<n;i++){ bpan b=BP[g][i]; float r1=h1(i,11,g),r2=h1(i,12,g),r3=h1(i,13,g); float H=b.h, roll=b.roll+dm*.075f*(r1-.5f)*2, lean=.10f+dm*(.03f+.10f*r2), sink=0;
+    if(dm==2&&i==1){ H*=.56f; roll+=.13f; } if(dm==2&&i==n-2){ lean+=.30f; roll-=.12f; sink=.5f; }
+    v3 q=sub(p,V(b.x,-sink,(i&1)?.55f:-.1f)); q=rx(q,lean); q=rz(q,roll); q.y-=H*.5f;
+    if(dm) q.z+=dm*.55f*(fbm(mul(V(q.x+i*9,q.y,0),.34f))-.5f)*2;
+    float d=rbox(q,b.w,H*.5f,th,.18f);
+    if(dm==2) d=mx(d,-(q.y-(-H*.5f+H)+1.2f+1.5f*fbm(V(q.x*.9f+i*5,1,2))*1.0f)*-1<0?d:d);
+    if(dm){ for(int j=0;j<dm*2;j++){ float hx=(h1(i,j,21)-.5f)*b.w*1.4f, hy=(h1(i,j,22)-.5f)*H*.8f; d=mx(d,-(len(V(q.x-hx,(q.y-hy),0))-(.55f+.5f*h1(i,j,23)*dm))); } }
+    U(&h,d*.8f,b.m);
+    if(g>=1){ // rivets, and a welded strap over each joint
+      float ry1=fabsf(fabsf(q.y)-H*.5f+1.3f), xk=q.x-roundf(q.x/2.6f)*2.6f; if(fabsf(q.x)<b.w-.6f) U(&h,len(V(xk,ry1,q.z-th))-.36f,STEEL); }
+    if(g==1&&i<4){ v3 s=V(q.x,q.y-H*.5f+3.3f,q.z-th-.1f); if(!(dm==2&&i==1)) U(&h,rbox(s,b.w-.15f,1.15f,.16f,.1f),STRIPE); }
+    if(g==2){ U(&h,rbox(V(q.x,q.y-H*.5f,q.z),b.w,.75f,1.5f,.25f),STEEL); if(i==1||i==2){ if(!(dm==2&&i==1)) U(&h,mx(rbox(V(q.x,q.y-3.2f,q.z-th),2.2f,.9f,.7f,.2f),-rbox(V(q.x,q.y-3.2f,q.z-th),1.6f,.38f,2,.05f)),STEEL); } }
+  }
+  // what holds it up from behind
+  for(int k=-1;k<2;k++){ if(dm==2&&k==0) continue; float x=k*11.5f+(g?0:k*1.2f); U(&h,cap(p,V(x,10.5f,-1.4f),V(x+(dm?1.6f*(h1(k+2,1,1)-.5f):0),.3f,-8.4f),g==0?.95f:.75f),g==0?WOOD:STEEL); U(&h,cap(p,V(x,.7f,-1.2f),V(x,.5f,-8.8f),g==0?.9f:.7f),g==0?WOOD:STEEL); }
+  U(&h,cap(p,V(-18,8.6f,-1.6f),V(18,8.4f,-1.6f),g==0?.8f:.7f),g==0?WOOD:STEEL);
+  if(g<2){ v3 q=sub(p,V(dm==2?1.4f:0,0,3.6f)); U(&h,bags(q,g==0?13.5f:19,1,5.4f,3.0f,2.5f),BAG); if(g==0){ v3 r=sub(p,V(-13,0,-9.2f)); r=ry(r,.12f); U(&h,bags(r,5.5f,1,5.2f,2.8f,2.3f),BAG); } }
+  else { float f=mx(0,(p.y-1.6f)); v3 q=sub(p,V(0,2.0f,2.4f)); float d=rbox(V(q.x,q.y,q.z+f*.35f),19.2f,2.6f,2.9f,.5f)*.85f; if(dm) d=mx(d,-(len(sub(p,V(-6.5f,4.4f,5.2f)))-1.5f*dm)); if(dm==2) d=mx(d,-(len(sub(p,V(9.5f,4.6f,5.0f)))-2.6f)); U(&h,d,CONC);
+    for(int k=-1;k<2;k+=2){ v3 c=sub(p,V(k*17.6f,6.4f,-4.6f)); v3 a=V(6.2f,5.8f,4.0f), b=V(-6.2f,5.8f,2.0f), e=V(0,5.4f,-6.4f); U(&h,rbox(c,1,1,1,.2f),STEEL); U(&h,mn(cap(c,mul(a,-1),a,.85f),mn(cap(c,mul(b,-1),b,.85f),cap(c,mul(e,-1),e,.85f))),RUST); } }
+  return h; }

@@ -1,11 +1,11 @@
 {
   "name": "zombie-defense-idle",
-  "version": "4.6.0",
+  "version": "4.7.0",
   "private": true,
   "description": "An idle tower-defence game in one HTML file",
   "scripts": {
     "build": "python3 build.py",
-    "test": "cd tests && mkdir -p shots && node screens.js && node gestures.js && node save.js && node transfer.js && node base.js && node hold.js"
+    "test": "cd tests && mkdir -p shots && node screens.js && node gestures.js && node save.js && node transfer.js && node base.js && node hold.js && node barricades.js && node stall.js"
   },
   "devDependencies": { "playwright": "^1.40.0" }
 }

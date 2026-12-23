@@ -1,0 +1,8 @@
+// A park of good tanks used to push the last zombies back off the map faster than they could walk, and the wave never ended.
+const L = require('./lib.js');
+(async () => { const p = await L.open(process.argv[2] || L.PAGE, { dpr: 1 });
+  const r = await p.evaluate(() => { window.requestAnimationFrame = () => 0; S.best = 330; S.wave = 325; setLayout(stageOf(325)); S.towers.length = 0; syncTowers(); S.coins = 1e300; S.cards.supply = 18; S.cards.drill = 19; const near = []; for (let c = 0; c < GCOLS; c++) for (let r = 0; r < GROWS; r++) if (canBuild(c, r)) near.push([Math.hypot(cellX(c) - 400, cellY(r) - PATH[0][1]), c, r]); near.sort((a, b) => a[0] - b[0]);
+    [...Array(14).fill('tank'), 'cryo', 'cryo', 'cryo', 'medic', 'medic', 'medic'].forEach((t, i) => build(near[i][1], near[i][2], t)); S.towers.forEach(t => t.lvl = 250); syncTowers(); S.unlocks.radio = false; S.cmd.look = 0; resetRuntime();
+    G.zombies.length = 0; G.spawnQ = []; G.spawnW = []; const z = []; for (let i = 0; i < 3; i++){ const q = spawnZombie('runner'); q.d = 8; q.hp = q.max = 1e60; q.mine = 1; z.push(q); } let least = 1e9;
+    for (let t = 0; t < 90000; t += 16){ update(16); G.spawnQ = []; G.spawnW = []; G.em.t = 1e9; G.zombies = G.zombies.filter(q => q.mine); for (const q of z) least = Math.min(least, q.d); if (z.every(q => q.d > 120)) return { ok: true, s: t / 1000, least }; } return { ok: false, d: z.map(q => Math.round(q.d)), least }; });
+  console.log(r.ok ? 'ok   runners get past a park of tanks after ' + Math.round(r.s) + ' s' : 'FAIL runners held at ' + JSON.stringify(r), p.errs.slice(0, 2)); process.exitCode = r.ok ? 0 : 1; await p.done(); })();

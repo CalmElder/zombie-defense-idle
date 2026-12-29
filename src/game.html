@@ -229,6 +229,8 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 .strike.train{ bottom: calc(160*var(--u)); }
 .strike.yard{ left: auto; right: calc(10*var(--u)); bottom: calc(160*var(--u)); }
 .strike.yard .ico{ opacity: 1; }
+#app.road5 .strike.build{ right: auto; left: calc(138*var(--u)); }
+#app.road5 .strike.yard{ right: auto; left: calc(74*var(--u)); }
 .strike.dot::after{ content: ''; position: absolute; top: calc(4*var(--u)); right: calc(4*var(--u)); width: calc(7*var(--u)); height: calc(7*var(--u));
   background: var(--amber-hi); box-shadow: 0 0 calc(6*var(--u)) rgba(255,244,163,.8); }
 .strike.train .ico{ opacity: 1; }
@@ -255,6 +257,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 /* build mode: the picker covers the sky strip, the field stays fully visible */
 #app.building #hud, #app.building #hud2, #app.building .strike{ opacity: 0; pointer-events: none; }
 #app.planning #hud, #app.planning #hud2, #app.planning #strikeBtn, #app.planning #rallyBtn, #app.planning #trainBtn, #app.planning #yardBtn{ opacity: 0; pointer-events: none; }
+#app.planning #banner{ top: calc(236*var(--u)); }
 #app.building #planBar{ opacity: 0; visibility: hidden; pointer-events: none; }
 .pl-sub{ margin: 0; font-family: var(--won-font); font-weight: 700; font-size: calc(11*var(--u)); color: var(--amber); }
 .pl-act{ display: flex; gap: calc(6*var(--u)); }
@@ -595,6 +598,17 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 .won-stats{ margin: 0; }
 .won-p{ margin: calc(4*var(--u)) 0; font-size: calc(12.5*var(--u)); line-height: 1.5; font-weight: 400; color: var(--won-text); font-family: var(--won-font); }
 .won-p b{ color: var(--amber); }
+.end-body{ align-items: stretch; }
+.end-body > img{ align-self: center; height: calc(150*var(--u)); width: auto; filter: drop-shadow(0 calc(6*var(--u)) calc(16*var(--u)) rgba(255,150,60,.35)); }
+.end-txt{ display: flex; flex-direction: column; gap: calc(6*var(--u)); }
+.end-txt .won-p{ margin: 0; font-size: calc(13.5*var(--u)); }
+.end-note{ text-align: center; color: var(--won-text2); }
+#endPg.open .end-txt .won-p, #endPg.open .won-group, #endPg.open .end-note{ animation: endIn 700ms cubic-bezier(.23,1,.32,1) backwards; }
+#endPg.open .end-txt .won-p:nth-child(1){ animation-delay: 500ms; } #endPg.open .end-txt .won-p:nth-child(2){ animation-delay: 1500ms; } #endPg.open .end-txt .won-p:nth-child(3){ animation-delay: 2500ms; }
+#endPg.open .end-txt .won-p:nth-child(4){ animation-delay: 3500ms; } #endPg.open .end-txt .won-p:nth-child(5){ animation-delay: 4500ms; } #endPg.open .won-group{ animation-delay: 5500ms; } #endPg.open .end-note{ animation-delay: 6100ms; }
+@keyframes endIn{ from{ opacity: 0; transform: translateY(calc(8*var(--u))); } }
+@media (prefers-reduced-motion: reduce){ #endPg.open .end-txt .won-p, #endPg.open .won-group, #endPg.open .end-note{ animation: none; } }
+.wave.hell{ border-color: #c8431c; box-shadow: 0 0 calc(10*var(--u)) rgba(255,90,20,.35); }
 .sv-btns{ display: flex; gap: calc(8*var(--u)); margin: calc(10*var(--u)) 0 calc(6*var(--u)); }
 .sv-btns .won-btn{ flex: 1; min-width: 0; height: calc(44*var(--u)); padding: 0 calc(6*var(--u)); }
 .won-btn:disabled{ border-color: var(--won-line); background: #16181c; color: var(--won-off); cursor: default; }
@@ -864,7 +878,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 5.0 (IDLE)</span><span>BUILD: DEC 23 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 5.1 (IDLE)</span><span>BUILD: DEC 29 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -918,6 +932,24 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
     <div class="won-actions"><button class="won-btn" data-done>Done</button></div>
   </section>
 
+  <section class="won won-page" id="endPg" aria-labelledby="endH">
+    <div class="scan"></div>
+    <header><h2 class="won-h" id="endH">We got there</h2><div class="won-subtitle" id="endSub"></div></header>
+    <div class="won-body end-body">
+      <img id="endPic" alt="His crown, on a post in our yard">
+      <div class="end-txt">
+        <p class="won-p">He came down the last road at dawn, wearing our own steel for a crown. The ground went ahead of him to warn us.</p>
+        <p class="won-p" id="endSq"></p>
+        <p class="won-p">Then he sat down in the road like a tired man, and everything that had followed him lay down too.</p>
+        <p class="won-p">It is quiet now. I had forgotten that quiet has a sound. It is Bertha, putting the lid back on the kettle.</p>
+        <p class="won-p">Somebody asked what the plan is. I said the plan is breakfast.</p>
+      </div>
+      <div class="won-group"><h3>The whole war</h3><dl class="won-stats" id="endStats"></dl></div>
+      <p class="won-p end-note" id="endNote"></p>
+    </div>
+    <div class="won-actions"><button class="won-btn" id="endGo">Play on</button></div>
+  </section>
+
   <section class="won won-page" id="pgRec" aria-labelledby="pgRecH">
     <div class="scan"></div>
     <header><h2 class="won-h" id="pgRecH">Service record</h2><div class="won-subtitle">Saved in this browser</div></header>
@@ -957,17 +989,19 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
         <p class="won-p"><b>Armor</b> (Helmets, Hulks, the Juggernaut): bullets do half damage, blasts three quarters. Sniper rounds, fire and airstrikes go straight through.</p>
         <p class="won-p"><b>Riot shields</b> soak bullets and sniper rounds until they break. Grenades, shells and fire go around them.</p>
         <p class="won-p">Bloaters burst into runners. Menders heal the zombies around them. Leapers jump ahead down the road, unless frost holds them.</p>
-        <p class="won-p">Every tenth wave a boss walks in, in turn: the <b>Abomination</b>, the <b>Brood Mother</b>, the <b>Gravedigger</b> and the <b>Juggernaut</b>.</p>
+        <p class="won-p">Every tenth wave a boss walks in, in turn: the <b>Abomination</b>, the <b>Brood Mother</b>, the <b>Gravedigger</b> and the <b>Juggernaut</b>. On wave 500 it is somebody else.</p>
       </div>
       <div class="won-group"><h3>Upgrades</h3>
         <p class="won-p">Soldiers level up without limit. Every <b>10</b> levels: +10% fire rate, up to level 50. Every <b>25</b> levels: damage doubles. LEVEL UP buys the cheapest upgrade in the squad. <b>Hold it</b> and it keeps buying, faster the longer you hold. The buttons in Squad and Command do the same.</p>
       </div>
       <div class="won-group"><h3>Air support</h3>
         <p class="won-p">AIR calls a bombing run on the spot you tap. RALLY makes the whole squad fire faster for a few seconds. Hire a Radio Operator in Command and both fire on their own.</p>
+        <p class="won-p">Airstrikes, spikes, barbed wire and Exploders are <b>only as strong as your squad</b>. Up to wave <b>200</b> they hit for a share of a zombie's health. After that, once zombies outgrow the squad, they hit for a few seconds of the whole squad's fire. Better soldiers, weapons and cards make all of them stronger.</p>
         <p class="won-p">Barbed Wire, in Command, lays coils across the last stretch of road, one a level up to five. Zombies slow down while they cross, and every coil <b>cuts</b> them: a share of an ordinary walker's health that grows with every level, without a limit. Cuts go under armour and around shields. At level <b>10</b> it becomes <b>razor wire</b> (25% deeper cuts), at level <b>20</b> <b>live wire</b>, which stops a zombie for a moment at every coil. Bosses and other giants shrug off the shock.</p>
       </div>
       <div class="won-group"><h3>Stages</h3>
-        <p class="won-p">Every <b>100</b> waves the squad moves to a new road: the Switchbacks at <b>101</b>, the Sprint at <b>201</b>, the Perimeter at <b>301</b> and the Gauntlet at <b>401</b>, which carries on past 500. Each stage makes zombies <b>twice</b> as tough and pays a little more.</p>
+        <p class="won-p">Every <b>100</b> waves the squad moves to a new road: the Switchbacks at <b>101</b>, the Sprint at <b>201</b>, the Perimeter at <b>301</b> and the Gauntlet at <b>401</b>. Each stage makes zombies <b>twice</b> as tough and pays a little more.</p>
+        <p class="won-p"><b>Hell on earth.</b> Waves <b>401</b> to <b>500</b> are twice as tough again, and everything in them bites twice as hard. On wave <b>500</b> waits the <b>Big Bad</b>. Airstrikes, spikes and wire only scratch him. He calls the dead, then he roars and freezes soldiers near him (half as long beside a medic), and in the end his heart is open and he runs: <b>shoot it yourself</b>, nothing hits it harder than the gun in your own hands. After him the road goes on, for anyone who wants it.</p>
         <p class="won-p">Before the first wave on a new road there is a planning phase: your soldiers are moved to good squares for you, and you can move or swap them for free. The wave starts when you tap Start, or after a minute.</p>
         <p class="won-p">New zombies come with the stages. <b>Charred</b> (101+) ignore fire. <b>Frostbitten</b> (201+) can't be slowed. <b>Jammers</b> (301+) switch off medic boosts nearby. <b>Hazmat</b> (401+) take a fifth from blasts and bombs.</p>
         <p class="won-p">Falling back never drops you off a stage, and evacuating starts again on the first road. Medals from evacuating grow with the stage.</p>
@@ -2056,6 +2090,7 @@ const SFX = (() => {
     hudon(){ tone(300, 520, 0.12, { type: 'triangle', vol: 0.08 }); },
     tip(){ tone(1200, 1200, 0.05, { vol: 0.05 }); },
     clink(){ if (!gate('clink', 180)) return; noise(0.04, { type: 'highpass', f: 4200, vol: 0.06 }); tone(1900, 1500, 0.05, { type: 'triangle', vol: 0.04 }); },
+    roar(){ tone(72, 38, 1.5, { type: 'sawtooth', vol: 0.15, lp: 320 }); tone(109, 47, 1.25, { type: 'square', vol: 0.05, lp: 260, t0: 0.05 }); noise(1.4, { type: 'lowpass', f: 700, f2: 120, vol: 0.2, t0: 0.04 }); },
     brood(){ tone(90, 55, 0.8, { type: 'sawtooth', vol: 0.09, lp: 380 }); noise(0.6, { type: 'lowpass', f: 500, f2: 200, vol: 0.12, t0: 0.15 }); },
     raise(){ if (!gate('raise', 200)) return; tone(160, 320, 0.5, { type: 'sawtooth', vol: 0.05, lp: 700 }); noise(0.3, { type: 'lowpass', f: 400, vol: 0.12 }); },
     thump(){ if (!gate('thump', 80)) return; tone(210, 90, 0.12, { vol: 0.16 }); noise(0.08, { type: 'lowpass', f: 1200, vol: 0.1 }); },
@@ -2221,7 +2256,7 @@ function newPart(theme, anywhere){
   return { x: 0, y: 0, vx: 0, vy: 0 };
 }
 function drawWeather(){
-  if (REDUCED || (typeof Settings !== 'undefined' && !Settings.weather)) return;
+  if (REDUCED || hellOn() || (typeof Settings !== 'undefined' && !Settings.weather)) return;      // nothing falls from the sky in hell
   const th = G.theme;
   if (WX.theme !== th) initWeather(th);
   const now = performance.now(), dt = WX.last ? Math.min(50, now - WX.last) : 16; WX.last = now;
@@ -2459,17 +2494,35 @@ const ZT = {
              intro: 'THE GRAVEDIGGER', introSub: 'Zombies that fall inside his ring rise again. Kill him fast' },
   juggernaut: { name: 'Juggernaut', hp: 42, dmg: 12, speed: 13, rof: 1300, r: 20, reward: 40, sprite: 'juggernaut', scale: 0.74, big: true, isBoss: true, armor: true,
              charge: { every: 9000, wind: 900, dur: 1400, mul: 3.2 },
-             intro: 'THE JUGGERNAUT', introSub: 'Armored. Winds up, then charges down the road. Slow him with frost' }
+             intro: 'THE JUGGERNAUT', introSub: 'Armored. Winds up, then charges down the road. Slow him with frost' },
+  bigbad:  { name: 'The Big Bad', hp: 220, dmg: 14, speed: 8, rof: 1600, r: 26, reward: 400, sprite: 'bigbad', scale: 0.9, big: true, isBoss: true, final: true }
 };
+/* The last one. Three phases by the health he has left: he calls the dead, he roars soldiers out of the fight, he burns.
+   Bombs, spikes, wire and exploders can only scratch him: he is for the squad, and for you. */
+const BAD = { p2: .66, p3: .33, scratch: .0012, call: { every: 8500, wind: 950, n: 5, cap: 14, types: ['charred', 'runner', 'helmet', 'brute'] },
+  roar: { every: 9500, wind: 1150, r: 150, stun: 2600 }, stagger: 1700, rage: { spd: 1.7, dmg: 1.5, bar: 3 }, heart: 3, shot: .06, escort: 14, medals: 10000, again: 2500 };
 const BOSSES = ['boss', 'brood', 'gravedigger', 'juggernaut'];
 const bossFor = w => BOSSES[(Math.floor(w / 10) - 1) % BOSSES.length];
 const MIX = [['walker', 1], ['runner', 0.35], ['brute', 0.16], ['helmet', 0.22], ['spitter', 0.18], ['bloater', 0.12], ['exploder', 0.2],
   ['mender', 0.08], ['screamer', 0.08], ['riot', 0.12], ['leaper', 0.14], ['hulk', 0.035],
   ['charred', 0.32], ['frostbite', 0.3], ['jammer', 0.1], ['hazmat', 0.16]];
 const TUNE = { hpG: 1.2, rewG: 1.10, dmgG: 1.15, costG: 1.16 };
-const hpMul    = w => 3 * Math.pow(TUNE.hpG, w - 1) * stageMul(w);
+/* Tours come with a set of rules (S.rv). Rules 1 are the old ones: an endless climb. Rules 2, from version 5.1, have
+   an end: waves 401 to 500 are HELL, everything in it twice as tough and biting twice as hard, and the Big Bad waits
+   on wave 500. Health grows slower from wave to wave past 250, and slower again in hell: the squad's damage grows about
+   9% a wave, and nobody would ever get to the bottom at 20%. A tour that
+   was already deep when the rules changed finishes under the old ones; the next evacuation brings the new. */
+const HELL = { from: 401, to: 500, mul: 2, bite: 2, g: 1.11 }, DEEP = { from: 250, g: 1.15 };
+const newRules = () => typeof S !== 'undefined' && !!S && S.rv >= 2;
+const inHell   = (w = G.wave) => newRules() && w >= HELL.from && w <= HELL.to;
+const hpGrow   = w => {
+  if (!newRules() || w <= DEEP.from) return Math.pow(TUNE.hpG, w - 1);
+  const a = Math.min(w, HELL.from) - DEEP.from, b = clamp(w - HELL.from, 0, HELL.to - HELL.from), c = Math.max(0, w - HELL.to);
+  return Math.pow(TUNE.hpG, DEEP.from - 1) * Math.pow(DEEP.g, a) * Math.pow(HELL.g, b) * Math.pow(DEEP.g, c);
+};
+const hpMul    = w => 3 * hpGrow(w) * stageMul(w) * (inHell(w) ? HELL.mul : 1);
 const rewMul   = w => 3 * Math.pow(TUNE.rewG, w - 1) * Math.pow(1.4, stageOf(w) - 1);
-const biteMul  = w => 1 + 0.12 * (w - 1);
+const biteMul  = w => (1 + 0.12 * (w - 1)) * (inHell(w) ? HELL.bite : 1);
 const waveSize = w => Math.min(42, 7 + Math.floor(w * 0.7));
 
 /* ---------- soldiers. Every grid cell holds one ---------- */
@@ -2820,7 +2873,7 @@ const Store = {
     const m = meta || {};
     const chest = effAt(CARD_BY.chest, (m.cards && m.cards.chest) || 0, (m.stars && m.stars.chest) || 0);
     return {
-      v: 2, coins: startCoins(chest), wave: 1, runBest: 1, farm: false, rush: !!m.rush,
+      v: 2, rv: 2, coins: startCoins(chest), wave: 1, runBest: 1, farm: false, rush: !!m.rush,
       towers: [], nextId: 1,
       cmd: Object.fromEntries(CMD.map(c => [c.id, 0])),
       arm: armStart(m.asc), asc: m.asc || { n: 0, perks: {}, mast: {}, offer: null }, daily: m.daily || null, train: m.train || trainFresh(),
@@ -2828,7 +2881,7 @@ const Store = {
       unlocks: m.unlocks || { radio: false, qm: false }, auto: m.auto || { abil: true, qm: true },
       rec: m.rec || { kills: 0, bosses: 0, coins: 0, play: 0, falls: 0 }, tips: m.tips || {},
       set: m.set || {}, muted: !!m.muted, speed: m.speed || 1, buy: m.buy || 1,
-      lastSeen: Date.now(), rate: m.rate || 0, yard: m.yard || yardFresh(), road: m.road || roadFresh(), gear: m.gear || gearFresh(), parts: m.parts || partsFresh(), budmo: m.budmo || budFresh()
+      lastSeen: Date.now(), rate: m.rate || 0, end: m.end || null, yard: m.yard || yardFresh(), road: m.road || roadFresh(), gear: m.gear || gearFresh(), parts: m.parts || partsFresh(), budmo: m.budmo || budFresh()
     };
   },
   data: null,
@@ -2840,6 +2893,7 @@ const Store = {
   },
   adopt(d){
     this.data = Object.assign(this.fresh(), d && typeof d === 'object' ? d : {});
+    if (d && typeof d === 'object' && d.rv === undefined) this.data.rv = 1;      // started before there was an end: this tour plays on as it was
     if (d && typeof d === 'object' && d.cv !== 2) this.data.cv = 1;      // cards on the old 10/25-level scale
     // saves from before the gun had levels: start it at a level that matches the run
     if (d && typeof d === 'object' && !d.arm && (+d.wave || 1) > 2){ const L = Math.max(1, Math.floor(+d.wave || 1) - 4); this.data.arm = { xp: 0, lvl: L, pts: L - 1, nodes: {}, wpn: null }; }
@@ -2850,6 +2904,8 @@ const Store = {
     S = d;
     d.coins = Math.max(0, num(d.coins, 0)); d.wave = Math.max(1, Math.floor(num(d.wave, 1)));
     setLayout(stageOf(d.wave));
+    d.rv = num(d.rv, 1) >= 2 ? 2 : 1;
+    if (d.end){ const E = d.end; if (typeof E !== 'object' || Array.isArray(E)) d.end = null; else for (const k in E) E[k] = Math.max(0, num(E[k], 0)); }
     d.plan = d.plan === d.wave ? d.plan : null;
     d.rush = !!d.rush;
     d.yard = yardNorm(d.yard);
@@ -3664,7 +3720,18 @@ const placeCost  = t => (UNITS[t].cost + spotFee()) * costMul();
 const cmdCost    = c => c.base * Math.pow(c.grow, S.cmd[c.id]) * costMul();
 const cmdMaxed   = c => c.max !== undefined && S.cmd[c.id] >= c.max;
 const strikeCd   = () => strikeCdOf(card('air'));
-const strikeDmg  = () => 3 * hpMul(G.wave) * (1 + 0.3 * S.cmd.air) * (1 + 0.5 * card('air'));
+/* Airstrikes, spikes, barbed wire and exploders used to count only in "walkers": the health of an ordinary zombie of
+   the wave, however tough. That never goes out of date, so deep in a tour they did all the work and the soldiers none.
+   Under rules 2, past wave AID.from each of them is also worth at most so many seconds of fire from the whole squad:
+   early on nothing changes, later the helpers are as good as the squad behind them. */
+const AID = { from: 200, strike: .33, cut: 0.33, spike: 0.7, blast: 0.6 };
+const squadNow = () => { if (G.sqAt !== G.time){ G.sqAt = G.time; G.sq = squadFire(); } return G.sq; };
+const aidCap = (w, sec) => Math.max(squadNow() * sec, hpMul(Math.min(w, AID.from)));
+const aidHp = (w, sec) => newRules() ? Math.min(hpMul(w), aidCap(w, sec)) : hpMul(w);
+// said out loud when a helper has outgrown the squad behind it
+const aidNote = sec => { if (!newRules()) return ''; const k = aidHp(G.wave, sec) / hpMul(G.wave); return k >= .995 ? '' : ` · ${k < .01 ? 'under 1' : Math.round(k * 100)}% as sharp now: they are only as strong as your squad`; };
+const strikeMul  = () => (1 + 0.3 * S.cmd.air) * (1 + 0.5 * card('air'));
+const strikeDmg  = () => { const full = 3 * hpMul(G.wave) * strikeMul(); return newRules() ? Math.min(full, Math.max(3 * hpMul(Math.min(G.wave, AID.from)) * strikeMul(), squadNow() * AID.strike * 3 * Math.sqrt(strikeMul()))) : full; };
 const rallyDur   = () => rallyDurOf(card('battlecry'));
 const rallyRof   = () => rallyRofOf(card('battlecry'));
 const offlineFrac = () => offlineOf(card('supply')) * (bldLvl('shelter') >= 3 ? 1.2 : 1);
@@ -3890,11 +3957,12 @@ function pickMix(mix){
    walking and still pays; only the new wave's own kills count on the wave bar.
    No rush out of a boss fight, onto a new road, while holding, or with the bunker hurt. */
 const RUSH = { frac: 0.5, grace: 4000, hp: 0.6, crowd: 0.6 };
+const lastWave = w => newRules() && w === HELL.to;
 function rushReady(){
   if (!S.rush || S.farm || G.plan || G.fallT > 0 || !G.waveTotal) return false;
   if (G.waveAge > G.rushBy || G.waveKills < Math.ceil(G.waveTotal * RUSH.frac)) return false;
   if (G.boss && !G.boss.dead) return false;
-  if (stageOf(G.wave + 1) !== LAYOUT || S.plan) return false;
+  if (stageOf(G.wave + 1) !== LAYOUT || S.plan || lastWave(G.wave + 1)) return false;
   if (G.baseHp < baseMax() * RUSH.hp || G.zombies.length > CFG.MAX_ZOMBIES * RUSH.crowd) return false;
   return true;
 }
@@ -3905,6 +3973,7 @@ function rushBlock(){
   if (G.plan) return 'planning';
   if (G.boss && !G.boss.dead) return 'boss';
   if (stageOf(G.wave + 1) !== LAYOUT) return 'new road next';
+  if (lastWave(G.wave + 1)) return 'the Big Bad is next';
   if (G.baseHp < baseMax() * RUSH.hp) return 'bunker hurt';
   return null;
 }
@@ -3924,7 +3993,9 @@ function startWave(w, quiet, rush){
   const q = [];
   for (let i = 0; i < n; i++) q.push(pickMix(mix));
   G.bossWave = w % 10 === 0;
-  if (G.bossWave) q.splice(Math.floor(n / 2), 0, bossFor(w));
+  if (lastWave(w)){ q.length = Math.min(q.length, BAD.escort); q.splice(Math.ceil(q.length * .6), 0, 'bigbad'); }
+  else if (G.bossWave) q.splice(Math.floor(n / 2), 0, bossFor(w));
+  G.won = false;
   G.waveTotal = q.length; G.waveKills = 0;
   G.gap = clamp(11000 / n, 220, 900);
   // rushing: the old wave's last arrivals are shuffled in among the new wave's, and the
@@ -3943,6 +4014,7 @@ function startWave(w, quiet, rush){
   G.waveAge = 0; G.rushBy = 700 + G.gap * G.spawnQ.length + RUSH.grace;
   const th = themeFor(w);
   if (th !== G.theme || staticLayout !== LAYOUT){ const was = G.theme; setTheme(th); if (!quiet && th !== was) UI.banner(zoneName(w).toUpperCase(), TRAITS[th].name + ' · ' + traitTxt(th), 4200); }
+  else if (lastWave(w) && !quiet){ UI.banner('WAVE 500', 'This is where the road ends', 3600); SFX.play('horn'); }
   else if (G.bossWave && !quiet){ UI.banner('BOSS WAVE', ZT[bossFor(w)].name + ' · wave ' + w); SFX.play('horn'); }
 }
 /* ---------- planning phase between stages ----------
@@ -3958,7 +4030,8 @@ function enterPlan(w){
   G.spawnQ = []; G.spawnW = []; G.waveTotal = 0; G.waveKills = 0; G.boss = null; G.bossWave = false; G.pauseT = 0;
   G.zombies = []; G.shots = []; G.bombs = []; G.bike = null;
   setTheme(themeFor(w));
-  if (fresh){ UI.banner('STAGE ' + toRoman(k), STAGES[k - 1].name + ' · zombies are twice as tough', 3600); SFX.play('horn'); }
+  if (fresh){ if (inHell(w)){ S.tips.hell = 1; UI.banner('HELL ON EARTH', 'Waves 401 to 500: twice as tough, twice the bite. He waits at the end', 5200); SFX.play('roar'); }
+    else { UI.banner('STAGE ' + toRoman(k), STAGES[k - 1].name + ' · zombies are twice as tough', 3600); SFX.play('horn'); } }
   Store.save();
 }
 function startPlanned(){
@@ -4031,7 +4104,8 @@ function spawnZombie(t, at, wv){
   if (T.leap) z.leapCd = 1500 + Math.random() * T.leap.cd;
   placeZombie(z);
   G.zombies.push(z);
-  if (T.isBoss){ G.boss = z; SFX.play('horn'); }
+  if (T.isBoss){ G.boss = z; SFX.play(T.final ? 'roar' : 'horn'); }
+  if (T.final){ z.off = 0; z.ph = 1; z.abT = 5200; z.cd = 900; G.shake = 12; UI.banner('THE BIG BAD', 'Bombs and spikes only scratch him. Everybody shoot', 4600); }
   if (T.intro && !S.tips['z_' + t]){ S.tips['z_' + t] = 1; UI.banner(T.intro, T.introSub, T.isBoss ? 3200 : 2600); }
   return z;
 }
@@ -4060,7 +4134,7 @@ function update(dt){
   for (const j of G.jammers){ j.pulse = (j.pulse || 0) - dt; if (j.pulse <= 0){ j.pulse = 1400; G.fx.push({ k: 'ring', x: j.x, y: j.y, r: j.T.jam.r, life: 700, max: 700, col: '#ff5a6a', dot: true }); } }
   for (const s of G.screamers){ s.pulse = (s.pulse || 0) - dt; if (s.pulse <= 0){ s.pulse = 1200; G.fx.push({ k: 'ring', x: s.x, y: s.y, r: s.T.aura.r, life: 600, max: 600 }); } }
   updateMenders(dt);
-  updateBossAbilities(dt);
+  updateBossAbilities(dt); endTick(dt);
   for (const z of G.zombies) if (!z.dead) updateZombie(z, dt);
   roadTick(dt);
 
@@ -4137,6 +4211,7 @@ function updateMenders(dt){
 function updateBossAbilities(dt){
   for (const b of G.zombies){
     if (b.dead) continue;
+    if (b.T.final){ badTick(b, dt); continue; }
     const Sm = b.T.summon, C = b.T.charge;
     if (Sm){
       if (b.windT > 0){
@@ -4184,6 +4259,49 @@ function updateBossAbilities(dt){
     if (k){ k.risen = true; k.cd = 500; puff(R.x, R.y, '#7dff8a', 12); puff(R.x, R.y, '#3a3044', 8); SFX.play('raise'); }
   }
 }
+function badTick(b, dt){
+  const f = b.hp / b.max, ph = f > BAD.p2 ? 1 : f > BAD.p3 ? 2 : 3;
+  if (ph > b.ph){
+    b.ph = ph; b.n = 0; b.stopT = BAD.stagger; b.act = ''; b.abT = 900; G.shake = 14; SFX.play('roar'); SFX.play('boom');
+    for (const [r, c] of [[46, '#ffe08a'], [90, '#ff8a2e'], [150, '#d8340c']]) G.fx.push({ k: 'ring', x: b.x, y: b.y, r, life: 900, max: 900, col: c, a: 1, w: 4 });
+    puff(b.x, b.y - 18, '#ff9a3a', 26); puff(b.x, b.y - 10, '#2a1a14', 18);
+    UI.banner(ph === 2 ? 'HE ROARS' : 'HIS HEART IS OPEN', ph === 2 ? 'Soldiers near him freeze. Those beside a medic shake it off sooner' : 'He is burning and fast. Shoot it yourself: nothing hits it harder than your own gun', 4200);
+  }
+  if (ph === 3 && G.fx.length < 320 && Math.random() < .4) G.fx.push({ k: 'p', x: b.x + (Math.random() - .5) * 40, y: b.y - 10 - Math.random() * 30, vx: (Math.random() - .5) * .02, vy: -.04 - Math.random() * .03, life: 620, max: 620, col: Math.random() < .5 ? '#ffb347' : '#e2562a' });
+  if (b.stopT > 0){ b.stopT -= dt; if (b.stopT <= 0 && b.act){ const a = b.act; b.act = ''; if (a === 'call') badCall(b); else badRoar(b); } return; }
+  b.abT -= dt; if (b.abT > 0) return;
+  b.n = (b.n || 0) + 1; const roar = ph > 1 && b.n % 2 === 1, P = roar ? BAD.roar : BAD.call;
+  b.act = roar ? 'roar' : 'call'; b.stopT = P.wind; b.abT = P.every;
+  const r = roar ? P.r : 64, col = roar ? '#ff5a3c' : '#7dff8a';
+  G.fx.push({ k: 'ring', x: b.x, y: b.y, r, life: P.wind, max: P.wind, col, a: .95, w: 3.5 }); G.fx.push({ k: 'ring', x: b.x, y: b.y, r: r * .55, life: P.wind * .7, max: P.wind * .7, col: '#ffe08a', a: .8, w: 2 });
+  SFX.play('brood');
+}
+function badCall(b){
+  let up = G.raises.length; for (const o of G.zombies) if (o.risen && !o.dead) up++;
+  const P = BAD.call, at = { x: 0, y: 0 };
+  for (let i = 0; i < P.n && up < P.cap; i++, up++){ const d = Math.max(6, Math.min(PATH_LEN - 90, b.d + 30 + (i - 1) * 24)), off = (i % 2 ? 1 : -1) * (4 + Math.random() * 4); pathAt(d, at); G.raises.push({ x: at.x, y: at.y, d, off, t: 700 + i * 160, max: 700 + i * 160, type: P.types[(b.n + i) % P.types.length] }); }
+  G.shake = Math.max(G.shake, 5); SFX.play('raise');
+}
+function badRoar(b){
+  const P = BAD.roar; G.shake = 10; SFX.play('roar'); let n = 0;
+  G.fx.push({ k: 'boom', x: b.x, y: b.y - 20, r: 34, life: 300, max: 300 });
+  for (const t of TW) if (Math.hypot(t.x - b.x, t.y - b.y) <= P.r){ t.stun = P.stun * (t.buff > 1 || t.T.support ? .5 : 1); n++; }
+  if (n && G.pops.length < 14) G.pops.push({ x: b.x, y: b.y - 62, txt: n + ' FROZEN', t: 0, T: 1100, rank: true });
+}
+/* He falls, and everything that followed him falls with him. First the dust, in slow motion, then the last page. */
+function badEnd(b){
+  const E = S.end && typeof S.end === 'object' ? S.end : (S.end = {}), first = !E.at;
+  E.n = (E.n || 0) + 1; const pay = first ? BAD.medals : E.last === S.tours + 1 ? 0 : BAD.again; E.last = S.tours + 1; S.medals += pay; E.pay = pay;      // medals once a tour, or holding on 500 would print them
+  if (first) Object.assign(E, { at: Date.now(), tour: S.tours + 1, kills: S.rec.kills, bosses: S.rec.bosses, falls: S.rec.falls || 0, play: Math.round(S.rec.play), sq: S.towers.length });
+  for (const z of G.zombies) if (!z.dead){ z.dead = true; if (!z.kid && z.w === G.wave) G.waveKills++; S.rec.kills++; addCorpse(z); puff(z.x, z.y, '#ff9a3a', 6); }
+  G.spawnQ = []; G.spawnW = []; G.raises = []; G.endClr = true; G.won = true; G.endT = 5200; G.endFirst = first; G.pauseT = -7000; G.waveKills = G.waveTotal;
+  if (G.em.phase !== 'idle') emCalm();
+  G.shake = 18; for (let i = 0; i < 5; i++) G.fx.push({ k: 'ring', x: b.x, y: b.y, r: 60 + i * 60, life: 900 + i * 260, max: 900 + i * 260, col: i % 2 ? '#ffe08a' : '#ff8a2e', a: 1, w: 5 - i * .6 });
+  puff(b.x, b.y - 20, '#ffd34d', 40); puff(b.x, b.y - 8, '#2a1a14', 30); SFX.play('roar'); SFX.play('boom');
+  UI.banner('IT IS OVER', first ? 'The Big Bad is dead. Listen: nothing is walking' : 'The Big Bad falls again' + (pay ? ` · +${fmt(pay)} medals` : ''), 5200);
+  Store.save();
+}
+function endTick(dt){ if (G.endClr){ G.endClr = false; G.shots = []; G.bombs = []; G.planes = []; } if (!(G.endT > 0)) return; G.endT -= dt; if (G.endT <= 0 && G.endFirst && !G.noEnd) UI.showEnd(); }
 // a zombie that dies inside a living Gravedigger's ring is marked to rise
 function markRaise(z){
   if (z.T.isBoss || z.risen) return;
@@ -4242,7 +4360,7 @@ function wireBite(z, i, step){
   }
   z.wa += step / (WIRE_HALF * 2);
   if (z.wa < 0.24) return false;
-  const dmg = z.wa * wireCut() * hpMul(z.w || G.wave); z.wa = 0; WIRE_SHK[i] = G.time + 220;
+  const dmg = z.wa * wireCut() * aidHp(z.w || G.wave, AID.cut); z.wa = 0; WIRE_SHK[i] = G.time + 220;
   if (G.fx.length < 300) puff(z.x + (Math.random() - .5) * 6, z.y + 3, '#8c2f22', 1);
   hurtZombie(z, dmg, WIRE_OWN, 'wire');
   return z.dead;
@@ -4384,10 +4502,10 @@ function barBite(z, b, dt){
   if (T.explode){ barHurt(b, T.dmg * biteMul(w) * 2.5); killZombie(z, null, true); return; }
   if (z.cd > 0) return;
   z.cd = T.rof; z.lunge = 140;
-  const dmg = T.dmg * biteMul(w) * (1 + z.barT / 9000) * (T.isBoss ? 1.8 : 1);
+  const dmg = T.dmg * biteMul(w) * (1 + z.barT / 9000) * (T.isBoss ? 1.8 : 1) * (z.ph === 3 ? BAD.rage.bar : 1);
   if (T.ranged){ G.shots.push({ k: 'acid', x: z.x, y: z.y - 6, tx: b.x + (Math.random() - .5) * 12, ty: b.y - 6, sp: 0.17, dmg, life: 3000, bar: b }); SFX.play('acid'); return; }
   barHurt(b, dmg); SFX.play('bite');
-  if (S.road.spk && !b.out){ if (G.fx.length < 300) puff(z.x, z.y - 4, '#8c2f22', 1); hurtZombie(z, spikeCut() * hpMul(w), BAR_OWN, 'wire'); }
+  if (S.road.spk && !b.out){ if (G.fx.length < 300) puff(z.x, z.y - 4, '#8c2f22', 1); hurtZombie(z, spikeCut() * aidHp(w, AID.spike), BAR_OWN, 'wire'); }
 }
 function barHurt(b, dmg){
   if (b.out) return;
@@ -4469,7 +4587,7 @@ function updateZombie(z, dt){
   if (z.flinch > 0) z.flinch -= dt;
   if (z.burnT > 0){ burnTick(z, dt); if (z.dead) return; }
   const T = z.T, stopAt = T.ranged ? PATH_LEN - T.ranged : PATH_LEN;
-  if (z.windT > 0 || z.cwindT > 0){ z.moving = false; placeZombie(z); return; }     // a boss mid-ability stands still
+  if (z.windT > 0 || z.cwindT > 0 || z.stopT > 0){ z.moving = false; placeZombie(z); return; }     // a boss mid-ability stands still
   if (z.joltT > 0){ z.joltT -= dt; z.moving = false; placeZombie(z); return; }          // held by the current
   if (T.leap && leaperStep(z, dt, stopAt)) return;
   let sp = z.spd * trait('spd');
@@ -4477,6 +4595,7 @@ function updateZombie(z, dt){
     if (Math.abs(s.x - z.x) < s.T.aura.r && Math.hypot(s.x - z.x, s.y - z.y) < s.T.aura.r){ sp *= s.T.aura.spd; break; }
   if (z.slowT > 0) sp *= z.slowMul;
   if (z.chargeT > 0) sp *= T.charge.mul;
+  if (z.ph === 3) sp *= BAD.rage.spd;
   if (G.em.phase === 'storm') sp *= EM.spd;
   if (S.cmd.wire && z.d > PATH_LEN - WIRE_FIRST - WIRE_MAX * WIRE_GAP - WIRE_HALF){
     const i = wireAt(z);
@@ -4504,7 +4623,7 @@ function updateZombie(z, dt){
     const tx = BASE.x + BASE.w - 6, ty = BASE.y + 20 + Math.random() * (BASE.h - 40);
     G.shots.push({ k: 'acid', x: z.x - 6, y: z.y - 4, tx, ty, sp: 0.17, dmg: T.dmg * biteMul(z.w || G.wave) * rage, life: 3000 });
     SFX.play('acid');
-  } else { hitBase(T.dmg * biteMul(z.w || G.wave) * rage); SFX.play('bite'); }
+  } else { hitBase(T.dmg * biteMul(z.w || G.wave) * rage * (z.ph === 3 ? BAD.rage.dmg : 1)); SFX.play('bite'); }
 }
 
 function hitBase(dmg){
@@ -4554,6 +4673,7 @@ function updateTower(t, dt, rmul){
   if (t.recoil > 0) t.recoil -= dt;
   if (t.bump > 0) t.bump -= dt;
   t.kick = Math.max(0, t.kick - dt / 140);
+  if (t.stun > 0){ t.stun -= dt; t.state = 'idle'; t.lower = Math.min(1, t.lower + dt / 160); return; }
   if (DBG.on && DBG.sweep){ t.aim += dt * 0.0011; t.face = Math.cos(t.aim) >= 0 ? 1 : -1; t.lower = 0; if (t.T.big) t.heading = t.aim; return; }
   t.cd -= dt * rmul * t.buff;
   const A = AIM[t.type], st = t.st, r2 = st.range * st.range, aw = st.range * A.aware + 20, aw2 = aw * aw;
@@ -4666,7 +4786,7 @@ function updateShots(dt){
   }
 }
 const ENTRY = 20;                                    // this far in, a zombie is on the map and in everyone's sights
-function knock(z, amt){                                // the more it has been pushed about, the harder it digs in
+function knock(z, amt){ if (z.T.final) return;                                // the more it has been pushed about, the harder it digs in
   const k = amt * (z.T.big ? 0.2 : 1) / (1 + (z.kn || 0) / 45); z.kn = (z.kn || 0) + k; z.d = Math.max(Math.min(z.d, ENTRY), z.d - k);
 }
 
@@ -4675,6 +4795,10 @@ function knock(z, amt){                                // the more it has been p
    A riot shield soaks bullets and sniper rounds; armor blunts bullets and blasts. */
 function hurtZombie(z, dmg, own, kind = 'bullet'){
   if (z.dead) return;
+  if (z.T.final){                                       // helpers only scratch him; your own gun finds the open heart
+    if (kind === 'air' || kind === 'wire' || kind === 'ram' || (kind === 'blast' && !own)){ dmg = Math.min(dmg, z.max * BAD.scratch); if (G.time > (z.immT || 0) && G.pops.length < 14){ z.immT = G.time + 900; G.pops.push({ x: z.x + 14, y: z.y - 40, txt: 'SCRATCH', t: 0, T: 560, armor: true }); } }
+    else if (own === PLAYER && z.ph === 3){ dmg *= BAD.heart; if (G.time - MG.manual < 600 && G.time > (z.heartT || 0)){ z.heartT = G.time + 95; dmg += squadNow() * BAD.shot; if (G.fx.length < 340) puff(z.x, z.y - 16, '#ffd34d', 2); } }
+  }
   if (G.rally.vodka && G.rally.t > 0 && own && own.i >= 0){ const k = budShot(own); if (!k){ if (G.pops.length < 10 && Math.random() < 0.3) G.pops.push({ x: z.x + 8, y: z.y - 18, txt: 'MISS', t: 0, T: 420, armor: true }); return; } dmg *= k; }
   if ((z.T.fireproof && kind === 'fire') || (z.T.blastproof && (kind === 'blast' || kind === 'air'))){
     const none = z.T.fireproof && kind === 'fire';
@@ -4740,6 +4864,7 @@ function killZombie(z, own, noReward){
   // bloaters burst into runners
   if (z.T.split) for (let i = 0; i < z.T.split.n; i++) spawnKid(z.T.split.type, z.d - 2 - i * 6, z.off + (i ? 5 : -5));
   if (!noReward) markRaise(z);
+  if (z.T.final){ S.rec.bosses++; badEnd(z); return; }
   if (z.T.isBoss){
     S.rec.bosses++; G.shake = 10; explode(z.x, z.y, 40, 0);
     UI.banner(z.T.name.toUpperCase() + ' DOWN', '+' + fmt(z.T.reward * rewMul(z.w || G.wave) * coinMul()) + ' coins');
@@ -4749,7 +4874,7 @@ function zombieBlast(z){
   const r = z.T.explode;
   G.fx.push({ k: 'boom', x: z.x, y: z.y, r, life: 420, max: 420 });
   puff(z.x, z.y, '#ff9a3a', 10); SFX.play('boom'); G.shake = Math.max(G.shake, 3);
-  const dmg = 2 * hpMul(G.wave);
+  const dmg = 2 * aidHp(G.wave, AID.blast);
   // count first: runners a bloater bursts into mid-blast aren't caught in it
   for (let i = 0, n = G.zombies.length; i < n; i++){ const o = G.zombies[i]; if (!o.dead && o !== z && Math.hypot(o.x - z.x, o.y - z.y) < r + o.T.r) hurtZombie(o, dmg, null, 'blast'); }
 }
@@ -5096,7 +5221,7 @@ function evacuate(){
   const gain = medalsFor(S.runBest);
   if (!gain) return 0;
   const keep = { best: S.best, medals: S.medals + gain, cards: S.cards, stars: S.stars, tours: S.tours + 1, unlocks: S.unlocks, auto: S.auto, rec: S.rec, daily: S.daily, asc: S.asc, train: trainAfterEvac(),
-    tips: S.tips, set: S.set, muted: S.muted, speed: S.speed, buy: S.buy, rush: S.rush, yard: S.yard, road: S.road, gear: S.gear, parts: S.parts, budmo: S.budmo, rate: 0 };
+    tips: S.tips, set: S.set, muted: S.muted, speed: S.speed, buy: S.buy, rush: S.rush, yard: S.yard, road: S.road, gear: S.gear, parts: S.parts, budmo: S.budmo, end: S.end, rate: 0 };
   Store.data = Store.fresh(keep); Store.normalize();
   TW = []; MG.t = 0; mgStop();
   resetRuntime(); Store.save();
@@ -5214,7 +5339,7 @@ const Menu = {
     const R = S.rec, cards = CARDS.reduce((n, c) => n + cardLvl(c.id), 0) + ' · ' + CARDS.reduce((n, c) => n + starsOf(c.id), 0) + '★';
     const rows = [['Best wave', S.best], ['Current wave', S.wave], ['Best wave this tour', S.runBest], ['Road', STAGES[stageOf(S.wave) - 1].name], ['Tours of duty', S.tours + 1],
       ['Your gun', WEAPONS[wpn()].name + ' · level ' + S.arm.lvl], ['Gun shots fired', fmt(R.taps || 0)], ['Ascensions', S.asc.n], ['Weapons mastered', Object.keys(S.asc.mast).length + ' of ' + BRANCHES.length],
-      ['Zombies destroyed', fmt(R.kills)], ['Bosses destroyed', fmt(R.bosses)], ['Bunker overrun', fmt(R.falls || 0)],
+      ['Zombies destroyed', fmt(R.kills)], ['Bosses destroyed', fmt(R.bosses)], ['The Big Bad', S.end && S.end.at ? `fell on tour ${S.end.tour}` + (S.end.n > 1 ? ` · ${S.end.n} times` : '') : newRules() ? 'waits on wave 500' : 'comes after your next evacuation'], ['Bunker overrun', fmt(R.falls || 0)],
       ['Coins earned', fmt(R.coins)], ['Medals held', fmt(S.medals)], ['Card levels', cards], ['Time in the field', fmtTime(R.play / 1000)],
       ...TRAIN_IDS.map(id => [TRAIN_STATS[id].name, 'level ' + S.train.lvl[id] + ' · +' + trainTxt(trainPct(id)) + '%']), ['Range drills finished', fmt(S.train.drills)], ['Best range drill', trainTxt(S.train.best) + ' XP'],
       ['Emissions survived', fmt(R.emissions || 0)], ['Barricades torn down', fmt(R.bars || 0)], ['Plates used on repairs', fmt(R.steel || 0)], ['Weapon upgrades', fmt(R.gear || 0)], ['Gun parts found', fmt(S.parts.found)], ['Bike trips', fmt(S.yard.veh.runs)], ['Budmo', 'level ' + S.budmo.lvl], ['Vodka rallies', fmt(S.budmo.rallies)], ['Hangovers', fmt(S.budmo.hangovers)], ['Technician', 'level ' + S.parts.tech.lvl], ['Scrap collected', fmt(R.scrap || 0)], ['Steel plates made', fmt(S.yard.made.plate)], ['Fastener boxes made', fmt(S.yard.made.fast)],
@@ -5476,7 +5601,8 @@ const ZED_ART = {
   boss: [52.57,55.14,24.0,49.14,'@@boss.webp@@'],
   brood: [34.57,48.57,14.0,43.71,'@@brood.webp@@'],
   gravedigger: [38.0,68.86,15.71,59.14,'@@gravedigger.webp@@'],
-  juggernaut: [51.71,56.86,27.43,50.86,'@@juggernaut.webp@@']
+  juggernaut: [51.71,56.86,27.43,50.86,'@@juggernaut.webp@@'],
+  bigbad: [88.24,78.82,39.35,70.94,'@@bigbad.webp@@']
 };
 const ART = {
   house0: [111.75,64.75,46.75,36.75,'@@house0.webp@@'],
@@ -5535,6 +5661,7 @@ const ART = {
   tuft1: [31.5,21.0,15.75,10.5,'@@tuft1.webp@@'],
   tuft2: [29.0,19.5,14.5,9.75,'@@tuft2.webp@@'],
   fern: [55.75,40.0,27.0,20.0,'@@fern.webp@@'],
+  crown: [30,32.5,15,26.5,'@@crown.webp@@'],
   bones0: [22.0,14.75,13.0,7.75,'@@bones0.webp@@'],
   bones1: [26.75,18.75,15.25,9.25,'@@bones1.webp@@'],
   tyre: [34.25,17.25,11.5,8.25,'@@tyre.webp@@'],
@@ -5692,8 +5819,8 @@ function gritCanvas(src, body){
   x.putImageData(img, 0, 0);
   return c;
 }
-const ZED_N = 6, ZED_BIG = { boss: 1, brood: 1, gravedigger: 1, juggernaut: 1 };
-const GAIT = { walker: 1, runner: .57, brute: .77, spitter: 1, exploder: .94, screamer: 1, helmet: 1, bloater: 1.17, mender: 1, riot: .93, leaper: .67, hulk: .78, charred: 1, frostbite: 1, jammer: 1, hazmat: .86, boss: .61, brood: .8, gravedigger: .54, juggernaut: .62 };
+const ZED_N = 6, ZED_BIG = { boss: 1, brood: 1, gravedigger: 1, juggernaut: 1, bigbad: 1 };
+const GAIT = { walker: 1, runner: .57, brute: .77, spitter: 1, exploder: .94, screamer: 1, helmet: 1, bloater: 1.17, mender: 1, riot: .93, leaper: .67, hulk: .78, charred: 1, frostbite: 1, jammer: 1, hazmat: .86, boss: .61, brood: .8, gravedigger: .54, juggernaut: .62, bigbad: .5 };
 async function addZed(name){
   const A = ZED_ART[name], S0 = SPR[name]; if (!A || !S0) return;
   try {
@@ -5775,6 +5902,7 @@ async function loadSprites(){
     addSprite('hazmat',   svgHazmat(),   64, 64, ZT.hazmat.scale, 32, 40),
     addSprite('brood',    svgBrood(),    96, 96, ZT.brood.scale, 48, 58),
     addSprite('gravedigger', svgGravedigger(), 96, 96, ZT.gravedigger.scale, 48, 56),
+    addSprite('bigbad', svgJuggernaut(), 96, 96, ZT.bigbad.scale, 48, 58),
     addSprite('juggernaut', svgJuggernaut(), 96, 96, ZT.juggernaut.scale, 48, 58)
   ]);
 }
@@ -5834,7 +5962,7 @@ function buildStatic(th){
   paintWalls(c, th, 0, W, 1);
   gradeStatic(c, 0, W, th);
   c.fillStyle = '#12150f'; c.fillRect(0, BOTW.y + BOTW.h, W, H - BOTW.y - BOTW.h);
-  staticTheme = th; staticLayout = LAYOUT; staticTier = bunkerTier(); staticCycle = themeCycle(G.wave);
+  staticTheme = th; staticLayout = LAYOUT; staticTier = bunkerTier(); staticCycle = themeCycle(G.wave); staticHell = hellOn();
   yardKey = ''; shrink(staticCv, staticLo, K / SK);
 }
 // a second copy at exactly the screen's resolution: at rest it is copied pixel for pixel, which is far cheaper than scaling the sharp one every frame
@@ -5846,7 +5974,55 @@ function shrink(from, to, k){
 const CYCLES = [['', null], ['Dusk', 'rgba(255,206,164,.42)', 'rgba(70,40,90,.10)'], ['Ash', 'rgba(196,196,204,.55)', 'rgba(40,40,44,.14)'], ['Dawn', 'rgba(255,206,190,.4)', 'rgba(255,190,150,.08)'], ['Red sky', 'rgba(255,150,120,.4)', 'rgba(90,10,10,.12)']];
 const themeCycle = w => { const n = Math.floor((zoneOf(w) - 1) / THEMES.length); return n < 1 ? 0 : 1 + (n - 1) % (CYCLES.length - 1); };
 const zoneName = (w = G.wave) => { const c = CYCLES[themeCycle(w)][0]; return ZONE_NAMES[themeFor(w)] + (c ? ' · ' + c : ''); };
+/* hell: the same places, burnt. The cracks keep off the road, the bunker and whatever stands on the field */
+const hellOn = () => inHell(G.wave) && !G.won;
+let staticHell = false, HELL_SKY = null, HELL_KEY = '';
+function paintHell(c, x0, w, avoid, clean){
+  const y0 = 112, y1 = BOTW.y + BOTW.h;
+  c.save(); c.beginPath(); c.rect(x0, y0, w, y1 - y0); c.clip();
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(186,80,62,.9)'; c.fillRect(x0, y0, w, y1 - y0);
+  c.globalCompositeOperation = 'source-over'; c.lineCap = 'round'; c.lineJoin = 'round';
+  const N = Math.round(w / 8.5);
+  for (let i = 0; i < N; i++){
+    let x = x0 + h2(i, 3, 71) * w, y = y0 + 14 + h2(i, 5, 71) * (y1 - y0 - 28), a = h2(i, 7, 71) * 6.28; const pts = [[x, y]];
+    if (avoid && avoid(x, y, 3)) continue;
+    for (let k = 0, n = 4 + Math.floor(h2(i, 9, 71) * 6); k < n; k++){
+      a += (h2(i, k, 72) - .5) * 1.5; const L = 5 + 8 * h2(i, k, 73), nx = x + Math.cos(a) * L, ny = y + Math.sin(a) * L * .72;
+      if ((avoid && avoid(nx, ny, 3)) || nx < x0 + 3 || nx > x0 + w - 3 || ny > y1 - 14 || ny < y0 + 22) break;
+      x = nx; y = ny; pts.push([x, y]);
+    }
+    if (pts.length < 3) continue;
+    const mid = pts[pts.length >> 1], g = 26 + pts.length * 3; c.globalCompositeOperation = 'lighter'; c.globalAlpha = .3; c.drawImage(glowSprite('255,96,24'), mid[0] - g, mid[1] - g * .7, g * 2, g * 1.4); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    for (const [col, lw] of [['rgba(22,8,4,.85)', 3.6], ['#c8380c', 2], ['#ff9a2e', 1.05], ['#ffe08a', .4]]){ c.strokeStyle = col; c.beginPath(); pts.forEach(([px, py], k) => { const q = 1 - k / pts.length; if (k){ c.lineWidth = Math.max(.25, lw * (.35 + .65 * q)); c.lineTo(px, py); c.stroke(); c.beginPath(); c.moveTo(px, py); } else c.moveTo(px, py); }); }
+  }
+  // dark red toward the edges; baked in here, a veil over the whole screen would cost every frame
+  if (x0 >= 0){ const g = c.createRadialGradient(x0 + w / 2, 380, 110, x0 + w / 2, 380, 400); g.addColorStop(0, 'rgba(120,10,0,0)'); g.addColorStop(.55, 'rgba(100,12,4,.16)'); g.addColorStop(1, 'rgba(60,4,0,.55)'); c.fillStyle = g; c.fillRect(x0, y0, w, y1 - y0); }
+  c.restore();
+}
+// the skyline in front of a sky on fire
+function hellSky(img, key){
+  if (HELL_KEY === key && HELL_SKY) return HELL_SKY;
+  const o = document.createElement('canvas'), x = o.getContext('2d'); o.width = img.width; o.height = img.height; x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(170,62,44)'; x.fillRect(0, 0, o.width, o.height);
+  x.globalCompositeOperation = 'lighter'; const g = x.createLinearGradient(0, 0, 0, o.height); g.addColorStop(0, 'rgba(120,14,6,.5)'); g.addColorStop(.62, 'rgba(255,96,20,.34)'); g.addColorStop(1, 'rgba(255,150,40,.10)'); x.fillStyle = g; x.fillRect(0, 0, o.width, o.height);
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+  HELL_KEY = key; return HELL_SKY = o;
+}
+// embers that rise. No state: every ember is a function of the clock
+function drawHell(){
+  if (!hellOn()) return;
+  if (REDUCED || (typeof Settings !== 'undefined' && !Settings.weather)) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const T = G.time, gl = glowSprite('255,120,40'), H0 = BOTW.y + BOTW.h;
+  for (let i = 0; i < 30; i++){
+    const life = 5200 + 3800 * h2(i, 1, 81), t = (T + h2(i, 2, 81) * life) / life, n = Math.floor(t), f = t - n, s = .8 + 1.5 * h2(i, n, 83);
+    const x = h2(i, n, 82) * W + Math.sin(f * 7 + i) * 9 + f * 22, y = H0 - f * (H0 - 60) * (.55 + .45 * h2(i, 4, 81)), a = Math.min(1, f * 8) * (1 - f) * (.6 + .4 * Math.sin(T * .012 + i * 2));
+    if (a < .04) continue;
+        ctx.globalAlpha = a * .5; ctx.drawImage(gl, x - s * 4, y - s * 4, s * 8, s * 8); ctx.globalAlpha = a; ctx.fillStyle = '#ffc36a'; ctx.fillRect(x - s * .5, y - s * .5, s, s);
+  }
+  ctx.restore();
+}
 function gradeStatic(c, x, w, th){
+  if (hellOn()){ const av = x < 0 ? (px, py, r) => Object.values(YARD_POS).some(P => Math.abs(px - P.cx) < P.hw + 8 && py > P.y - P.up - 4 && py < P.y + 12) || YARD_PATHS.some(q => Math.hypot(px - q[4], py - q[5]) < 16) : fieldAvoid(th); paintHell(c, x, w, av); return; }
   const g = CYCLES[themeCycle(G.wave)]; if (!g[1] || DARK_THEMES.includes(th)) return;      // a night map is dark enough
   c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = g[1]; c.fillRect(x, 112, w, BOTW.y + BOTW.h - 112);
   c.globalCompositeOperation = 'source-over'; c.fillStyle = g[2]; c.fillRect(x, 112, w, BOTW.y + BOTW.h - 112); c.restore();
@@ -6073,7 +6249,7 @@ function splatOf(col, n){
 }
 const VIEW = { l: 0, r: W };                       // the strip of the world on screen
 function render(){
-  if (staticTheme && (staticTier !== bunkerTier() || staticCycle !== themeCycle(G.wave))) buildStatic(staticTheme);
+  if (staticTheme && (staticTier !== bunkerTier() || staticCycle !== themeCycle(G.wave) || staticHell !== hellOn())) buildStatic(staticTheme);
   ctx.setTransform(K, 0, 0, K, 0, 0);
   ctx.clearRect(0, 0, W, H);
   if (!staticTheme) return;
@@ -6083,7 +6259,7 @@ function render(){
   ctx.translate(CAM.ax + CAM.kx * kick, CAM.ay + CAM.ky * kick); ctx.scale(CAM.z, CAM.z); ctx.translate(YV.x - CAM.fx, -CAM.fy);
   VIEW.l = CAM.fx - YV.x - CAM.ax / CAM.z; VIEW.r = VIEW.l + W / CAM.z;
   const sky = IMG['hdr' + T_IDX(staticTheme)];
-  if (sky && CAM.fy - CAM.ay / CAM.z < 124) ctx.drawImage(sky, -330 + VIEW.l * 0.45, -4, 730, 124);      // the skyline slides at half speed
+  if (sky && CAM.fy - CAM.ay / CAM.z < 124) ctx.drawImage(staticHell ? hellSky(sky, staticTheme) : sky, -330 + VIEW.l * 0.45, -4, 730, 124);      // the skyline slides at half speed
   if (VIEW.l < 0) drawYardGround();
   ctx.drawImage(CAM.z < 1.02 ? staticLo : staticCv, 0, 0, W, H);
 
@@ -6124,6 +6300,7 @@ function render(){
   for (const z of G.zombies) drawZombieHp(z);
   if (S.road.n) drawBarHp();
   for (const t of TW) drawBadge(t, t.x, t.y + 13);
+  for (const t of TW) if (t.stun > 0) for (let i = 0; i < 3; i++){ const a = G.time * .006 + i * 2.094, sx = t.x + Math.cos(a) * 9, sy = t.y - 21 + Math.sin(a) * 3.2; ctx.fillStyle = i ? '#ffd34d' : '#ff8a5a'; ctx.beginPath(); ctx.moveTo(sx, sy - 2.6); ctx.lineTo(sx + 1, sy - .8); ctx.lineTo(sx + 2.6, sy); ctx.lineTo(sx + 1, sy + .8); ctx.lineTo(sx, sy + 2.6); ctx.lineTo(sx - 1, sy + .8); ctx.lineTo(sx - 2.6, sy); ctx.lineTo(sx - 1, sy - .8); ctx.closePath(); ctx.fill(); }
 
   drawShots();
   drawFx();
@@ -6131,6 +6308,7 @@ function render(){
   if (YV.x){ ctx.save(); ctx.translate(-YV.x, 0); drawWeather(); ctx.restore(); } else drawWeather();
   if (DARK_THEMES.includes(G.theme)) drawNight();
   else if (emOn()){ const b = spotStep(); if (b){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawSpotBeam(b); ctx.restore(); } }
+  if (YV.x){ ctx.save(); ctx.translate(-YV.x, 0); drawHell(); ctx.restore(); } else drawHell();
   if (VIEW.l < 0) drawYardLights();
   drawLights();
   if (YV.x){ ctx.save(); ctx.translate(-YV.x, 0); drawEmission(); ctx.restore(); } else drawEmission();
@@ -6171,11 +6349,13 @@ const YARD_POS = {
 };
 // a spot on a building's picture, given in shares of its width, so lights and smoke move and shrink with it
 const yOn = (id, dx, dy) => { const P = YARD_POS[id]; return [P.x + dx * P.s, P.y + dy * P.s]; };
-const YARD_ART = ['fuel', 'range', 'gener', 'fire', 'gate', 'pole', 'hedge', ...[0, 1, 2].flatMap(i => ['scrap' + i, 'plates' + i, 'boxes' + i]),
+const CROWN = { x: -50, y: 352, s: 1.12 };                       // his crown, once he is dead: tap it to read the last page again
+const crownUp = () => !!(S.end && S.end.at);
+const YARD_ART = ['crown', 'fuel', 'range', 'gener', 'fire', 'gate', 'pole', 'hedge', ...[0, 1, 2].flatMap(i => ['scrap' + i, 'plates' + i, 'boxes' + i]),
   ...['workshop', 'tower', 'shelter', 'bike'].flatMap(b => [0, 1, 2, 3, 4].map(i => 'cut_' + b + '_' + i))];
 let yardCv = null, yctx = null, YSK = 1;
 const stockTier = (n, a, b) => n >= b ? 2 : n >= a ? 1 : n > 0 ? 0 : -1;
-const yardState = () => { const Y = S.yard; return [staticTheme, staticTier, themeCycle(G.wave), ...BLD_IDS.map(id => Y.bld[id].lvl + (Y.bld[id].t > 0 ? 'w' : '')), bikeHome() ? 1 : 0,
+const yardState = () => { const Y = S.yard; return [staticHell, crownUp(), staticTheme, staticTier, themeCycle(G.wave), ...BLD_IDS.map(id => Y.bld[id].lvl + (Y.bld[id].t > 0 ? 'w' : '')), bikeHome() ? 1 : 0,
   stockTier(Y.scrap, 60, 400), stockTier(Y.plates, 8, 40), stockTier(Y.fast, 10, 50), S.road.n ? barGrade() + 1 : 0, BRD.img ? 1 : 0, gearOpen() ? ['rifle', 'gunner', 'sniper', 'grenadier'].map(gearMk).join('') + (TROOPS ? 1 : 0) : 0, Y.veh.fuel > 0 && bldLvl('bike') >= 1 ? 1 : 0, trainOpen() ? 1 : 0, YSK].join('|'); };
 const bikeHome = () => !S.yard.veh.mis && !G.bike;
 // trodden paths between the doors, wearing thin toward each end; the one to the bunker runs on under the front map
@@ -6218,6 +6398,7 @@ function buildYardCv(){
   if (trainOpen()) add(YARD_POS.range.y, () => put(c, 'range', YARD_POS.range.x, YARD_POS.range.y - 8, YARD_POS.range.s));
   { const P = YARD_POS.road; if (!BRD.img) barLoad();
     add(P.y, () => { if (S.road.n && BRD.img) barCell(c, barGrade(), 0, 0, P.x, P.y - 3, 1); else { put(c, 'hedge', P.x - 8, P.y, .8); put(c, 'plates1', P.x + 16, P.y + 1, .66); } }); }
+  if (crownUp()) add(CROWN.y, () => put(c, 'crown', CROWN.x, CROWN.y, CROWN.s));
   if (gearOpen()) add(YARD_POS.guns.y, () => paintRack(c, YARD_POS.guns.x, YARD_POS.guns.y));
   if (Y.veh.fuel > 0 && lv('bike') >= 1) add(462, () => put(c, 'fuel', -34, 446, .7));
   add(276, () => put(c, 'gener', -140, 276, .8));
@@ -6231,7 +6412,7 @@ function buildYardCv(){
   L.sort((a, b) => a[0] - b[0]); for (const [, fn] of L) fn();
   for (const id of BLD_IDS) if (Y.bld[id].t > 0) paintScaffold(c, YARD_POS[id]);
   paintWalls(c, th, -YARD_W, 2, 1);
-  gradeStatic(c, -YARD_W, YARD_W + 2, th);
+  gradeStatic(c, -YARD_W, YARD_W + 2, th); if (crownUp() && hellOn()){ c.globalAlpha = .6; put(c, 'crown', CROWN.x, CROWN.y, CROWN.s); c.globalAlpha = 1; }      // his crown shows even in hell
   c.fillStyle = '#12150f'; c.fillRect(-YARD_W, BOTW.y + BOTW.h, YARD_W, H);
   shrink(yardCv, yardLo, K / YSK);
 }
@@ -7111,9 +7292,11 @@ function drawTank(t){
 function drawZombie(z){
   if (z.x > VIEW.r + 40) return;
   const Sp = SPR[z.T.shield && !(z.shield > 0) ? 'riotbare' : z.T.sprite];
+  if (z.T.final){ const f = (z.ph === 3 ? 1.5 : 1) * (1 + .1 * Math.sin(G.time * .009)), r = 54 * f, y = z.y + 22; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = z.ph === 3 ? .75 : .5; ctx.drawImage(glowSprite('255,90,20'), z.x - r, y - r * .5, r * 2, r); ctx.restore(); }
   const real = zedOn(Sp), bob = !real && z.moving && !z.hop ? Math.abs(Math.sin(z.walk)) * (z.T.big ? 1.6 : 1.1) : 0;
   if (real && z.hop){ const r = z.T.r, fy = z.y + Sp.walk.foot; ctx.globalAlpha = .34; ctx.drawImage(glowSprite('0,0,0'), z.x + 1.5 - r, fy - 1 - r * .4, r * 2, r * .84); ctx.globalAlpha = 1; }
   ctx.save(); ctx.translate(z.x, z.y - bob - (z.hop || 0));
+  if (z.stopT > 0 && !REDUCED){ ctx.translate(Math.sin(G.time * .08) * 1.3, 0); const q = 1 + .06 * Math.sin(Math.min(1, z.stopT / 900) * Math.PI); ctx.translate(0, 24); ctx.scale(q, q); ctx.translate(0, -24); }
   if (z.cwindT > 0 && !REDUCED) ctx.translate(Math.sin(G.time * 0.09) * 1.6, 0);      // the Juggernaut shudders before a charge
   if (z.lunge > 0){ const k = Math.sin((1 - z.lunge / 140) * Math.PI) * 3; ctx.translate(-k, 0); }
   const fl = z.flinch > 0 ? z.flinch / 130 : 0;
@@ -7121,7 +7304,7 @@ function drawZombie(z){
   if (z.face < 0) ctx.scale(-1, 1);
   if (z.crouch > 0) ctx.scale(1.12, 0.82);                                               // a leaper about to jump
   if (z.windT > 0 && !REDUCED){ const k = 1 + 0.16 * Math.sin((1 - z.windT / z.T.summon.wind) * Math.PI); ctx.scale(k, k); }
-  const u = z.walk / 6.2832; drawZed(Sp, z.hop ? '' : z.iceT > G.time ? 'ice' : z.hurt > 60 ? 'hit' : 'base', z.moving ? Math.floor((u - Math.floor(u)) * ZED_N) : z.lunge > 0 ? 1 : 4);
+  const u = z.walk / 6.2832; drawZed(Sp, z.hop ? '' : z.iceT > G.time ? 'ice' : z.hurt > 60 && !(z.T.final && (G.time + z.id * 7) % 520 > 90) ? 'hit' : 'base', z.moving ? Math.floor((u - Math.floor(u)) * ZED_N) : z.lunge > 0 ? 1 : 4);
   ctx.restore();
   if (z.slowT > 0){
     const r = z.T.r + 3, cy = z.y + z.T.r * 0.6;
@@ -7133,7 +7316,7 @@ function drawZombie(z){
 }
 function drawZombieHp(z){
   if (z.dead || z.x > VIEW.r + 30) return;
-  const big = z.T.isBoss, w = big ? 44 : z.T.r * 2.4, y = z.y - z.T.r - (big ? 34 : 20) - (z.hop || 0);
+  const big = z.T.isBoss, w = z.T.final ? 72 : big ? 44 : z.T.r * 2.4, y = z.y - z.T.r - (big ? 34 : 20) - (z.hop || 0);
   // a riot shield shows its own pale bar, full or not, until it breaks
   if (z.shield > 0){
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(z.x - w / 2 - 1, y - 6, w + 2, 4);
@@ -7142,8 +7325,9 @@ function drawZombieHp(z){
   if (z.markT > 0){ const my = y - (z.shield > 0 ? 12 : 6); ctx.fillStyle = '#ff5a46'; ctx.beginPath(); ctx.moveTo(z.x - 3, my - 3); ctx.lineTo(z.x + 3, my - 3); ctx.lineTo(z.x, my + 1.2); ctx.closePath(); ctx.fill(); }
   if (z.hp >= z.max) return;
   ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(z.x - w / 2 - 1, y - 1, w + 2, big ? 7 : 5);
-  ctx.fillStyle = big ? '#c9a0ff' : z.T.armor ? '#d9a066' : '#ff7043';
+  ctx.fillStyle = z.T.final ? '#ff6a2a' : big ? '#c9a0ff' : z.T.armor ? '#d9a066' : '#ff7043';
   ctx.fillRect(z.x - w / 2, y, w * Math.max(0, z.hp) / z.max, big ? 5 : 3);
+  if (z.T.final){ ctx.fillStyle = 'rgba(0,0,0,.8)'; for (const p of [BAD.p2, BAD.p3]) ctx.fillRect(z.x - w / 2 + w * p - .6, y - 1, 1.2, 7); }
 }
 // level pill under each soldier, with milestone chevrons
 const PLATES_C = new Map();
@@ -7337,7 +7521,7 @@ function drawFx(){
     ctx.globalAlpha = 0.8 * t; ctx.strokeStyle = '#eaffd0'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(R.x - 4, R.y); ctx.lineTo(R.x - 4, R.y - 10 * t); ctx.moveTo(R.x + 3, R.y + 1); ctx.lineTo(R.x + 3, R.y - 7 * t); ctx.stroke();
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1; const BZ = G.boss && G.boss.T.final && !G.boss.dead ? G.boss : null;
   for (const p of G.fx){
     if (p.k === 'p'){
       ctx.globalAlpha = Math.max(0, p.life / p.max);
@@ -7388,12 +7572,12 @@ function drawFx(){
       ctx.globalAlpha = p.life / p.max; ctx.strokeStyle = p.fire ? 'rgba(255,130,50,.95)' : p.mg ? 'rgba(255,214,110,.95)' : 'rgba(255,255,240,.85)'; ctx.lineWidth = p.mg ? 1.2 : 1.4;
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke();
     } else if (p.k === 'boom'){
-      const t = 1 - p.life / p.max;
-      ctx.globalAlpha = 1 - t;
-      const R = p.r * (0.62 + 0.62 * (1 - (1 - t) * (1 - t)));
+      const t = 1 - p.life / p.max, on = BZ && Math.abs(p.x - BZ.x) < 44 && Math.abs(p.y - BZ.y) < 56, q = on ? .42 : 1;
+      ctx.globalAlpha = (1 - t) * (on ? .45 : 1);
+      const R = p.r * q * (0.62 + 0.62 * (1 - (1 - t) * (1 - t)));
       ctx.drawImage(boomSprite(), p.x - R, p.y - R, R * 2, R * 2);
       ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2 * (1 - t);
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + t * 1.1), 0, 6.28); ctx.stroke();
+      if (!on){ ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.4 + t * 1.1), 0, 6.28); ctx.stroke(); }
     }
   }
   ctx.globalAlpha = 1;
@@ -7705,6 +7889,7 @@ const UI = {
     $('yardIco').innerHTML = ICON_ANVIL;
     $('yardBtn').addEventListener('click', () => UI.toggleBase());
     UI.initBase();
+    $('endGo').addEventListener('click', () => { SFX.play('win'); UI.closeScreen(); if (G.won) G.pauseT = Math.max(G.pauseT, -600); });
     $('ydBack').addEventListener('click', () => { SFX.play('back'); UI.closeScreen(); });
     $('trBack').addEventListener('click', () => { SFX.play('back'); UI.closeScreen(); });
     $('drBack').addEventListener('click', () => { SFX.play('back'); UI.closeScreen(); });
@@ -7758,7 +7943,7 @@ const UI = {
       if (MG.on){ MG.x = p.x; MG.y = p.y; }
       UI.aimPt = e.pointerType === 'mouse' ? p : null;
       if (UI.build && e.pointerType === 'mouse') UI.hover = cellOf(p.x, p.y);
-      if (YV.on){ let on = false; for (const id in YARD_POS){ const P = YARD_POS[id]; if (Math.abs(p.x - P.cx) <= P.hw && p.y <= P.y + 6 && p.y >= P.y - P.up) on = true; } cv.style.cursor = YV.drag ? 'grabbing' : on ? 'pointer' : 'grab'; return; }
+      if (YV.on){ let on = crownUp() && Math.abs(p.x - CROWN.x) < 17 && p.y < CROWN.y + 6 && p.y > CROWN.y - 32; for (const id in YARD_POS){ const P = YARD_POS[id]; if (Math.abs(p.x - P.cx) <= P.hw && p.y <= P.y + 6 && p.y >= P.y - P.up) on = true; } cv.style.cursor = YV.drag ? 'grabbing' : on ? 'pointer' : 'grab'; return; }
       cv.style.cursor = UI.build || TW.some(t => Math.hypot(t.x - p.x, t.y - p.y) < 13) ? 'pointer' : p.y > FIELD.y - 10 ? 'crosshair' : '';
     });
     cv.addEventListener('pointerleave', () => { UI.aimPt = null; if (UI.build) UI.hover = null; });
@@ -8104,7 +8289,7 @@ const UI = {
     const setEv = () => {
       const g = medalsFor(S.runBest), nextW = (() => { for (let w = S.runBest + 1; w < S.runBest + 400; w++) if (medalsFor(w) > g) return w; return null; })();
       evs.textContent = g
-        ? `Best wave this tour: ${S.runBest}. Start over from wave 1 with ${g} medal${g > 1 ? 's' : ''}. Coins, soldiers, command upgrades, your gun and training reset.${nextW ? ` Wave ${nextW} pays ${medalsFor(nextW)}.` : ''} ${UI.trainKeepLine()}`
+        ? `Best wave this tour: ${S.runBest}. Start over from wave 1 with ${g} medal${g > 1 ? 's' : ''}. Coins, soldiers, command upgrades, your gun and training reset.${nextW ? ` Wave ${nextW} pays ${medalsFor(nextW)}.` : ''} ${UI.trainKeepLine()}${newRules() ? '' : ' The next tour has an end: airstrikes and spikes are only as strong as your squad, hell starts at wave 401, and the Big Bad waits on 500.'}`
         : `Reach wave 15 to earn medals. Best wave this tour: ${S.runBest}.`;
       evb.disabled = !g;
       evb.innerHTML = Date.now() - arm < 4000 ? 'Tap again to evacuate' : `<img alt="" src="${MEDAL_IMG_URL}"><span>+${g}</span>`;
@@ -8112,8 +8297,9 @@ const UI = {
     };
     evb.addEventListener('click', () => {
       if (Date.now() - arm > 4000){ arm = Date.now(); setEv(); setTimeout(setEv, 4100); return; }
-      const kept = UI.trainKeepList(), got = evacuate(); arm = 0;
-      if (got){ SFX.play('win'); UI.closeScreen(); UI.syncMode(); UI.banner('EVACUATED', kept ? `+${got} medals. Training kept ${kept}` : `+${got} medals. Spend them in the Armory`, kept ? 4200 : 3000); }
+      const old = !newRules(), kept = UI.trainKeepList(), got = evacuate(); arm = 0;
+      if (got && old){ SFX.play('win'); UI.closeScreen(); UI.syncMode(); UI.banner('A NEW WAR', `+${got} medals. Hell starts at wave 401. The Big Bad waits on 500`, 5200); }
+      else if (got){ SFX.play('win'); UI.closeScreen(); UI.syncMode(); UI.banner('EVACUATED', kept ? `+${got} medals. Training kept ${kept}` : `+${got} medals. Spend them in the Armory`, kept ? 4200 : 3000); }
     });
     UI.upd.push(setEv);
     const bar = mk('div', 'arm-bar');
@@ -8668,17 +8854,19 @@ const UI = {
     set('planOn', G.plan ? G.plan.w : 0, v => {
       $('planBar').classList.toggle('open', !!v); $('app').classList.toggle('planning', !!v); UI.planSel = null;
       if (v){ const k = stageOf(v); $('plTitle').textContent = 'Stage ' + toRoman(k) + ' · ' + STAGES[k - 1].name; $('plGo').lastChild.textContent = 'WAVE ' + v;
-        $('plSub').textContent = k > 1 ? `Zombies are ${stageMul(v)}× as tough on this road${k <= 4 ? ' · new: ' + ZT[['charred', 'frostbite', 'jammer', 'hazmat'][k - 2]].name : ''}` : 'The first road'; }
+        $('plSub').textContent = inHell(v) ? `Hell on earth, up to wave 500: twice as tough again, and they bite twice as hard. New: ${ZT.hazmat.name}` : k > 1 ? `Zombies are ${stageMul(v)}× as tough on this road${k <= 4 ? ' · new: ' + ZT[['charred', 'frostbite', 'jammer', 'hazmat'][k - 2]].name : ''}` : 'The first road'; }
     });
     set('planT', G.plan ? Math.ceil(G.plan.t / 1000) : 0, v => { $('plTimer').textContent = v + 's'; });
     const emK = G.em.phase === 'idle' ? '' : G.em.phase + Math.ceil(G.em.t / 1000);
     set('emCls', G.em.phase, v => $('wavePill').classList.toggle('em', v !== 'idle'));
-    set('zone', zoneOf(G.wave) + G.theme + LAYOUT + emK, () => { $('zoneLbl').textContent = emK ? (G.em.phase === 'warn' ? 'Emission in ' : 'Emission · ') + Math.ceil(G.em.t / 1000) + ' s' : (LAYOUT > 1 ? 'Stage ' + toRoman(LAYOUT) + ' · ' + ZONE_SHORT[G.theme] : ZONE_NAMES[G.theme]); $('wavePill').title = 'Zone ' + zoneOf(G.wave) + ' · ' + ZONE_NAMES[G.theme]; });
+    set('road5', LAYOUT === 5, v => $('app').classList.toggle('road5', v));
+    set('hellCls', hellOn(), v => $('wavePill').classList.toggle('hell', v));
+    set('zone', zoneOf(G.wave) + G.theme + LAYOUT + emK + (hellOn() ? 'h' : ''), () => { $('zoneLbl').textContent = emK ? (G.em.phase === 'warn' ? 'Emission in ' : 'Emission · ') + Math.ceil(G.em.t / 1000) + ' s' : (hellOn() ? 'Hell · ' + ZONE_SHORT[G.theme] : LAYOUT > 1 ? 'Stage ' + toRoman(LAYOUT) + ' · ' + ZONE_SHORT[G.theme] : ZONE_NAMES[G.theme]); $('wavePill').title = 'Zone ' + zoneOf(G.wave) + ' · ' + ZONE_NAMES[G.theme]; });
     const boss = G.boss && !G.boss.dead;
     set('bossMode', !!boss, v => $('wavePill').classList.toggle('boss', v));
     const fill = boss ? Math.max(0, G.boss.hp) / G.boss.max : G.waveTotal ? G.waveKills / G.waveTotal : 0;
     set('fill', Math.round(fill * 100) / 100, v => { $('waveFill').style.transform = `scaleX(${v})`; });
-    set('cnt', boss ? 'BOSS' : `${G.waveKills}/${G.waveTotal}`, v => { const e = $('waveCnt'); e.textContent = v; e.classList.toggle('long', v.length + String(G.wave).length > 8); });
+    set('cnt', boss && G.boss.T.final ? Math.ceil(fill * 100) + '%' : boss ? 'BOSS' : `${G.waveKills}/${G.waveTotal}`, v => { const e = $('waveCnt'); e.textContent = v; e.classList.toggle('long', v.length + String(G.wave).length > 8); });
     const rb = rushBlock();
     set('rushGo', !!S.rush && G.time - (UI.rushAt ?? -1e9) < 900, v => $('rushBtn').classList.toggle('go', v));
     set('rushBlk', rb || '', v => { $('rushBtn').classList.toggle('paused', !!v); if (S.rush) $('rushBtn').title = v ? 'RUSH waiting: ' + v : 'RUSH on (W)'; });
@@ -8747,6 +8935,8 @@ function elAnchor(el, below){
 }
 const firstZombie = () => G.zombies.find(z => !z.dead && z.x < 380 && z.y > FIELD.y + 20);
 const TIPS = [
+  { id: 'rv2', when: () => !newRules() && S.best >= 100 && G.time > 5000, anchor: () => elAnchor($('navArm')),
+    text: 'The war has an end now. After your next evacuation, hell starts at wave 401 and the Big Bad waits on wave 500.' },
   { id: 'tap', when: () => G.time > 1500 && !!firstZombie(), anchor: () => { const z = firstZombie(); return z ? { x: z.x, y: z.y - 22 } : null; },
     text: 'Click zombies to shoot them with your pistol. Kills earn coins and gun XP.' },
   { id: 'build', when: () => !TW.length && S.coins >= placeCost('rifle') && G.time > 6000, anchor: () => elAnchor($('buildBtn')),
@@ -8831,7 +9021,9 @@ const JOURNAL = [
   ['Letters', () => S.asc && S.asc.n > 0, 'Handed in the old gun and drew a new one. Same pistol, same scratch on the grip. Maybe it is me that has changed.'],
   ['Fortress', () => linkOn('fortress'), 'We raised a flag today. Nobody knew which one, so Bertha cut one from a bedsheet. It is the cleanest thing for a hundred kilometres.'],
   ['The third road', () => S.best >= 201, 'It is short, this one. They run it. We used to count the waves. Now we count the quiet.'],
-  ['We\'ll get there', () => S.best >= 301, 'The new ones ask how it ends. I tell them what I tell myself, every evening, by the fire. We will get there.']
+  ['We\'ll get there', () => S.best >= 301, 'The new ones ask how it ends. I tell them what I tell myself, every evening, by the fire. We will get there.'],
+  ['Hell on earth', () => !!S.tips.hell, 'The ground split today and there was light in it. The mechanic held his gloves over a crack and said at least the coffee will be hot. Wave four hundred and one.'],
+  ['We got there', () => !!(S.end && S.end.at), 'He is dead. His crown is on a post by the fire, and somebody already hangs a towel on it. The new ones used to ask how it ends. Now they ask what is for breakfast.']
 ];
 const journalOpen = () => JOURNAL.filter(e => { try { return e[1](); } catch (x){ return false; } });
 const ICON_FRONT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 H19 M13 5.5 L20 12 L13 18.5" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
@@ -8939,12 +9131,14 @@ Object.assign(UI, {
     app.classList.toggle('sliding', k > 0 && k < 1);
     if ((was > 0) !== (x > 0)) app.classList.toggle('based', x > 0);
     for (const id of ['strikeBtn', 'rallyBtn', 'trainBtn', 'buildBtn']){ const s = $(id).style; s.opacity = k ? front : ''; s.transform = k ? `translate3d(${(k * 120 * u).toFixed(1)}px,0,0)` : ''; s.pointerEvents = front < .5 ? 'none' : ''; }
+    $('yardBtn').style.transform = k && LAYOUT === 5 ? `translate3d(${(k * 258 * u).toFixed(1)}px,0,0)` : '';      // in the base it stands on the right, as always
     const h = $('hud2').style; h.opacity = k ? front : ''; h.pointerEvents = front < .5 ? 'none' : '';
     const y = $('ydHud').style; y.opacity = base; y.visibility = base > 0 ? 'visible' : 'hidden'; y.transform = `translate3d(${(-(1 - k) * 46 * u).toFixed(1)}px,0,0)`;
     const t = $('ydTags').style; t.opacity = base; t.visibility = base > 0 ? 'visible' : 'hidden'; t.transform = `translate3d(${((x - PAN) * u).toFixed(1)}px,0,0)`;
     const side = k > .5; if (YV.side !== side){ YV.side = side; $('yardIco').innerHTML = side ? ICON_FRONT : ICON_ANVIL; $('yardBtn').querySelector('.lbl').innerHTML = side ? 'FRONT' : 'BAS<u>E</u>'; $('yardBtn').setAttribute('aria-label', side ? 'Back to the front' : 'Base: forge and rebuilding'); }
   },
   baseTap(p){
+    if (crownUp() && Math.abs(p.x - CROWN.x) < 17 && p.y < CROWN.y + 6 && p.y > CROWN.y - 32){ UI.showEnd(); return; }
     for (const id in YARD_POS){
       const P = YARD_POS[id];
       if (Math.abs(p.x - P.cx) > P.hw || p.y > P.y + 6 || p.y < P.y - P.up) continue;
@@ -9053,7 +9247,7 @@ Object.assign(UI, {
         UI.upd.push(() => {
           const L = R.lvl, c = barLvlCost(L), g = barGrade(), q = v => Math.round(v * 100) + '%';
           lr.nm.textContent = `${BAR_NAME[g]} · level ${L}`; lr.sub.textContent = `Health ${q(barShare(L))} → ${q(barShare(L + 1))} of the bunker's${g < 2 ? `. ${BAR_NAME[g + 1].split(' ')[0]} at level ${g ? BAR.armourAt : BAR.steelAt}` : ''}`; lb.set('Stronger', cost(c), canSteel(c)); if (lr.pg !== g){ lr.pg = g; lr.querySelector('img').src = pic(g); }
-          const sc = spikeCost(R.spk), mx = R.spk >= BAR.spikeMax; sr.nm.textContent = `Spikes · level ${R.spk}`; sr.sub.textContent = `Each bite costs a zombie ${R.spk ? Math.round(spikeCut() * 100) + '% → ' : ''}${mx ? '' : Math.round(spikeCut(R.spk + 1) * 100) + '%'} of a walker's health`;
+          const sc = spikeCost(R.spk), mx = R.spk >= BAR.spikeMax; sr.nm.textContent = `Spikes · level ${R.spk}`; sr.sub.textContent = `Each bite costs a zombie ${R.spk ? Math.round(spikeCut() * 100) + '% → ' : ''}${mx ? '' : Math.round(spikeCut(R.spk + 1) * 100) + '%'} of a walker's health` + aidNote(AID.spike);
           if (mx) sb.set('Maxed', null, false, true); else sb.set(R.spk ? 'Sharpen' : 'Weld on', `${ICON_SCRAP}<span>${sc}</span>`, Y.scrap >= sc);
         });
       }
@@ -9094,6 +9288,16 @@ Object.assign(UI, {
   furRow(body){
     const Y = S.yard, r = UI.row(imgOf('yd_forge', forgeArt)), b = buyBtn(furUp, 'raw'); r.appendChild(b); body.appendChild(r);
     UI.upd.push(() => { const L = Y.fur || 0, c = furCost(L); r.nm.textContent = `Furnace · level ${L}`; r.sub.textContent = `The forge works ${L ? L * 10 + '% → ' : ''}${(L + 1) * 10}% faster`; b.set('Bigger', `${ICON_SCRAP}<span>${fmt(c)}</span>`, Y.scrap >= c); });
+  },
+  showEnd(){
+    const E = S.end; if (!E || !E.at) return;
+    if (YV.on) UI.setBase(false, true);
+    UI.openScreen('endPg'); SFX.play('win');
+    $('endPic').src = ART.crown[4];
+    $('endSub').textContent = `The Big Bad fell on tour ${E.tour}`;
+    $('endSq').textContent = `The bombs did nothing to him. The spikes did nothing. It was the squad, ${E.sq > 1 ? 'all ' + E.sq + ' of them' : 'what was left of it'}, and one old gun on the roof that would not stop.`;
+    $('endStats').innerHTML = [['Zombies destroyed', fmt(E.kills)], ['Bosses destroyed', fmt(E.bosses)], ['Tours of duty', E.tour], ['Bunker overrun', fmt(E.falls)], ['Time in the field', fmtTime(E.play / 1000)]].map(([k, v]) => `<div class="won-row"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    $('endNote').textContent = `${fmt(BAD.medals)} medals, and his crown for the yard. The road goes on past 500, for anyone who likes walking.`;
   },
   openJournal(){
     SFX.play('open'); G.sel = null;
@@ -9532,7 +9736,7 @@ function frame(now){
   UI.lastFrame = now; FRAME_DT = G.phase === 'play' ? dt : 0;
   if (G.phase === 'play'){
     if (DBG.on){ if (DBG.god) G.baseHp = baseMax(); S.coins = Math.max(S.coins, 1e15); if ((G.dbgT = (G.dbgT || 0) + dt) > 250){ G.dbgT = 0; dbgSync(); } }
-    for (let i = 0; i < S.speed; i++) update(DBG.on ? dt * DBG.slow : dt);
+    for (let i = 0; i < S.speed; i++) { if (UI.screen === 'endPg') break; update(DBG.on ? dt * DBG.slow : G.endT > 2600 ? dt * .3 / S.speed : dt); }
     trainTick(dt);
     yardTick(dt);
     if (Drill.on){ Drill.tick(dt); Drill.draw(); }

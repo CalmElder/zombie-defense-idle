@@ -201,7 +201,7 @@ static hit sc_wall(v3 p){ hit h={1e9,0}; float P=100; float X=p.x-P*floorf(p.x/P
 typedef struct { float s, girth, belly, head, hunch, arm, stride, leg; v3 skin, shirt, trou, hair, x1, x2, glow; int hairy, acc; } zed;
 static v3 RGB(int r,int g,int b){ return V(powf(r/255.f,2.2f),powf(g/255.f,2.2f),powf(b/255.f,2.2f)); }
 static zed Z; static float Zph; static int Zt;
-enum { A_HELM=1, A_SHIELD=2, A_ANT=4, A_TANK=8, A_COAT=16, A_ICE=32, A_CRACK=64, A_PLATE=128, A_HAT=256, A_EGGS=512, A_TWOHEAD=1024, A_VISOR=2048, A_SAC=4096, A_STRAP=8192, A_SPIKE=16384, A_LONGHAIR=32768, A_SCREAM=65536, A_CROUCH=131072, A_EMBER=262144, A_VEST=524288, A_SPADE=1048576 };
+enum { A_HELM=1, A_SHIELD=2, A_ANT=4, A_TANK=8, A_COAT=16, A_ICE=32, A_CRACK=64, A_PLATE=128, A_HAT=256, A_EGGS=512, A_TWOHEAD=1024, A_VISOR=2048, A_SAC=4096, A_STRAP=8192, A_SPIKE=16384, A_LONGHAIR=32768, A_SCREAM=65536, A_CROUCH=131072, A_EMBER=262144, A_VEST=524288, A_SPADE=1048576, A_KING=2097152 };
 static void zed_init(int var){ int t=var/10; Zt=t; Zph=(var%10)*2*PI/NF;
   zed w={1,1,0,1,.20f,1,1,1, RGB(128,140,88),RGB(112,84,58),RGB(70,78,92),RGB(58,42,30),RGB(120,120,110),RGB(90,90,90),RGB(200,255,120),1,0}; Z=w;
   switch(t){
@@ -225,6 +225,7 @@ static void zed_init(int var){ int t=var/10; Zt=t; Zph=(var%10)*2*PI/NF;
     case 17: Z.s=2.35f; Z.girth=1.7f; Z.belly=.5f; Z.head=.74f; Z.hunch=.34f; Z.skin=RGB(138,120,112); Z.shirt=RGB(138,120,112); Z.trou=RGB(74,58,50); Z.acc=A_TWOHEAD; Z.hairy=0; Z.stride=.7f; break;
     case 18: Z.s=2.1f; Z.girth=1.2f; Z.belly=2.2f; Z.head=.8f; Z.skin=RGB(166,150,96); Z.shirt=RGB(166,150,96); Z.trou=RGB(110,84,60); Z.glow=RGB(255,200,80); Z.acc=A_EGGS|A_LONGHAIR; Z.hair=RGB(50,38,30); Z.stride=.6f; Z.hunch=.02f; break;
     case 19: Z.s=2.3f; Z.girth=.95f; Z.head=.86f; Z.hunch=.18f; Z.skin=RGB(138,150,126); Z.shirt=RGB(52,48,52); Z.trou=RGB(44,40,44); Z.x1=RGB(38,34,38); Z.glow=RGB(120,255,150); Z.acc=A_COAT|A_HAT|A_SPADE; Z.stride=.8f; Z.leg=1.12f; break;
+    case 21: Z.s=3.05f; Z.girth=1.95f; Z.belly=.25f; Z.head=.66f; Z.hunch=.36f; Z.skin=RGB(58,44,40); Z.shirt=RGB(58,44,40); Z.trou=RGB(46,38,36); Z.x1=RGB(104,100,96); Z.x2=RGB(206,196,166); Z.glow=RGB(255,110,24); Z.acc=A_EMBER|A_TWOHEAD*0|A_KING|A_CRACK*0; Z.hairy=0; Z.stride=.66f; Z.arm=.62f; break;
     default: Z.s=2.3f; Z.girth=1.75f; Z.head=.8f; Z.hunch=.16f; Z.shirt=RGB(96,98,100); Z.trou=RGB(70,66,64); Z.x1=RGB(116,116,116); Z.glow=RGB(255,80,40); Z.acc=A_PLATE|A_HELM|A_SPIKE|A_VEST; Z.stride=.7f; break; } }
 // a point in the leaning body's own frame, so stains stay put while it walks
 static v3 zbody(v3 p){ float bob=fabsf(cosf(Zph))*.7f, hipY=(8.2f*Z.leg)-(Z.acc&A_CROUCH?2.4f:0)-.5f+bob*.6f, sw=sinf(Zph); v3 q=sub(mul(p,1/Z.s),V(0,hipY,0)); if(q.y>.3f){ q=rz(q,-sw*.085f); q=rx(q,Z.hunch); q=ry(q,sw*.12f); } return V(q.x,q.y+8,q.z); }
@@ -273,7 +274,25 @@ static hit sc_zed(v3 p){ hit h={1e9,0}; float s=Z.s; p=mul(p,1/s); float ph=Zph,
   if(A&A_EGGS) for(int i=0;i<11;i++){ float a=i*1.35f; float yy=.2f+4.4f*h1(i,1,8); v3 b=V(cosf(a)*(2.6f+1.4f*Z.belly),yy,1.2f+.9f*Z.belly+sinf(a)*(1.6f+1.4f*Z.belly)); U(&h,(len(sub(q,b))-(1.0f+.7f*h1(i,2,8)))*.9f,ZGLOW); }
   if(A&A_SHIELD){ v3 z=sub(q,V(-.6f,3.6f,8.6f)); z=ry(z,-.12f); float b=rbox(V(z.x,z.y,z.z+.06f*z.x*z.x*.35f),5.0f,8.6f,.5f,.4f); U(&h,b*.8f,fabsf(z.y-3.6f)<1.5f&&fabsf(z.x)<3.2f?GLASS:(fabsf(z.y)<1.1f?ZTOOTH:ZX1)); }
   if(A&A_SPADE){ v3 a=V(-tw*.8f-.6f,13.5f,4.0f),b=V(-tw*.8f-.2f,-7.0f,8.4f); U(&h,cap(q,a,b,.42f),WOOD); v3 z=sub(q,b); U(&h,rbox(rx(z,-.2f),1.9f,2.6f,.35f,.3f),STEEL); U(&h,cap(q,add(a,V(-1.3f,0,0)),add(a,V(1.3f,0,0)),.45f),WOOD); v3 l=V(tw+1.6f,1.2f,6.6f); U(&h,cyl(sub(q,l),1.15f,1.4f),ZGLOW); U(&h,cyl(sub(q,add(l,V(0,1.8f,0))),1.35f,.35f),ZX2); U(&h,cyl(sub(q,add(l,V(0,-1.7f,0))),1.35f,.3f),ZX2); }
+  if(A&A_KING){
+    for(int i=0;i<7;i++){ float y=9.6f-1.5f*i, L=(i<2?4.2f:i<4?5.0f:3.4f); for(int k=-1;k<2;k+=2){ v3 b=V(k*(1.3f+.35f*i),y,-td*.8f); v3 d=norm(V(k*(.55f+.05f*i),.62f-.12f*i,-1.0f)); v3 m=add(b,mul(d,L*.6f)); U(&h,mn(cap2(q,b,m,1.05f,.7f),cap2(q,m,add(m,mul(norm(V(d.x*.7f,d.y+.75f,d.z*.6f)),L*.6f)),.7f,.05f))*.8f,ZTOOTH); } }
+    for(int k=-1;k<2;k+=2) for(int j=0;j<3;j++){ v3 b=V(k*(tw*1.06f+.5f*j),8.6f-1.0f*j,-.6f+.9f*j); U(&h,cap2(q,b,add(b,V(k*(3.0f+.4f*j),3.9f-1.5f*j,-.8f)),1.15f,.06f)*.8f,ZTOOTH); }
+    U(&h,ell(sub(q,V(.2f,5.6f,td*.93f)),2.5f+.12f*sinf(Zph*2),2.1f,.9f),ZGLOW); for(int k=-1;k<2;k++){ v3 a=V(-3.1f,5.6f+k*1.35f,td+.25f),b=V(3.3f,5.4f+k*1.55f,td+.25f),m=V(.1f,5.6f+k*1.5f,td+1.15f); U(&h,mn(cap(q,a,m,.42f),cap(q,m,b,.42f)),ZTOOTH); }
+    for(int i=0;i<13;i++){ float t=i/12.f; v3 c=V(mix(-tw*1.02f,tw*.92f,t),mix(8.2f,1.0f,t)-1.0f*sinf(t*PI),td*(.55f+.75f*sinf(t*PI))+.5f); float d=(i&1)?mx(fabsf(len(V((q.x-c.x)*.75f,q.y-c.y,0))-.8f)-.26f,fabsf(q.z-c.z)-.3f):mx(fabsf(len(V(0,q.y-c.y,q.z-c.z))-.75f)-.26f,fabsf(q.x-c.x)-.35f); U(&h,d*.8f,ZX1); }
+    // the right arm is a club of fused bone and rebar
+    { float sw2=sinf(ph); v3 a=V(tw*1.14f,7.1f,0),b=V(tw+2.6f,4.6f+.3f*sw2,3.2f),c=V(tw+1.8f,1.2f+.9f*sw2,8.2f); U(&h,smin(cap2(q,a,b,2.7f,2.5f),cap2(q,b,c,2.5f,3.3f),1.0f)*.85f,ZSKIN); for(int i=0;i<7;i++){ float f=i*.9f; v3 o=add(c,V(cosf(f)*2.2f,sinf(f)*2.2f,.6f*(i%3))); U(&h,cap2(q,o,add(o,V(cosf(f)*2.4f,sinf(f)*2.4f,1.2f)),.8f,.06f)*.8f,i%2?ZTOOTH:ZX1); } }
+    { float hr=Z.head; v3 c=V(0,11.2f-(1-Z.head)*2.6f,1.5f); v3 e=mul(sub(q,c),1/hr); e=rz(e,.13f+.07f*sw); e=rx(e,-Z.hunch*.75f); for(int i=0;i<9;i++){ float a=i*2*PI/9; float L=4.4f+2.2f*h1(i,3,21); v3 b=V(cosf(a)*3.7f,2.1f,sinf(a)*3.7f), t=V(cosf(a+.12f)*(4.6f+h1(i,4,21)),2.1f+L,sinf(a+.12f)*(4.4f+h1(i,4,21))); U(&h,cap2(e,b,t,.62f,.22f)*hr*.85f,ZX1); } U(&h,mx(fabsf(len(V(e.x,0,e.z))-4.0f)-.35f,fabsf(e.y-2.2f)-.75f)*hr*.8f,ZX1); for(int k=-1;k<2;k+=2){ v3 b=V(k*2.0f,-3.0f,3.0f); U(&h,cap2(e,b,V(k*3.3f,-.6f,5.4f),.62f,.08f)*hr,ZTOOTH); } } }
   h.d*=s; return h; }
+
+// ---------- his crown on a post, in the base
+static hit sc_crown(v3 p){ hit h={1e9,0}; Z.x1=RGB(104,100,96); Z.acc=A_EMBER; Z.glow=RGB(255,110,24); Z.s=1;
+  U(&h,rbox(sub(p,V(0,9,0)),1.15f,10,1.15f,.3f),WOOD); U(&h,rbox(rz(sub(p,V(0,15.5f,.2f)),.06f),5.6f,.95f,.8f,.25f),PLANK);
+  for(int i=0;i<9;i++){ float a=i*.698f; float r=3.6f+1.6f*h1(i,2,40); U(&h,ell(sub(p,V(cosf(a)*r,.9f,sinf(a)*r)),1.9f+h1(i,3,40),1.3f+.8f*h1(i,4,40),1.7f),STONE); }
+  for(int k=-1;k<2;k+=2){ v3 b=V(k*3.4f,1.2f,2.6f); U(&h,cap2(p,b,V(k*6.6f,4.8f,3.6f),1.05f,.6f)*.9f,ZTOOTH); U(&h,cap2(p,V(k*6.6f,4.8f,3.6f),V(k*6.9f,9.2f,3.0f),.6f,.05f)*.9f,ZTOOTH); }
+  v3 e=sub(p,V(.2f,20.2f,0)); e=rz(e,.16f); e=rx(e,.10f);
+  U(&h,mx(fabsf(len(V(e.x,0,e.z))-4.6f)-.42f,fabsf(e.y)-1.0f)*.8f,STEEL); for(int i=0;i<9;i++){ float a=i*2*PI/9; float L=4.8f+2.6f*h1(i,3,21); v3 b=V(cosf(a)*4.4f,.4f,sinf(a)*4.4f), t=V(cosf(a+.12f)*(5.5f+h1(i,4,21)),L,sinf(a+.12f)*(5.3f+h1(i,4,21))); U(&h,cap2(e,b,t,.72f,.24f)*.85f,STEEL); }
+  for(int i=0;i<12;i++){ float t=i/11.f; v3 c=V(mix(-5.0f,5.0f,t),14.4f-3.4f*sinf(t*PI),1.4f); float d=(i&1)?mx(fabsf(len(V((p.x-c.x)*.75f,p.y-c.y,0))-.7f)-.24f,fabsf(p.z-c.z)-.28f):mx(fabsf(len(V(0,p.y-c.y,p.z-c.z))-.66f)-.24f,fabsf(p.x-c.x)-.33f); U(&h,d*.8f,PLATEM); }
+  return h; }
 
 // ---------- patrol bike: rider and gunner, driving along +x. VAR = plating (0/1)
 static float wheel(v3 p, float r){ float d=sqrtf(p.x*p.x+p.y*p.y)-r; return len(V(d,p.z*.9f,0))-.95f; }

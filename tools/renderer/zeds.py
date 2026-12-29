@@ -1,11 +1,11 @@
 import sys, json, os, subprocess, struct
 import numpy as np
 from PIL import Image
-N=['walker','runner','brute','spitter','exploder','screamer','helmet','bloater','mender','riot','riotbare','leaper','hulk','charred','frostbite','jammer','hazmat','boss','brood','gravedigger','juggernaut']
+N=['walker','runner','brute','spitter','exploder','screamer','helmet','bloater','mender','riot','riotbare','leaper','hulk','charred','frostbite','jammer','hazmat','boss','brood','gravedigger','juggernaut','bigbad']
 meta=json.load(open('final/zeds.json')) if os.path.exists('final/zeds.json') else {}
 only=sys.argv[1:] or N
 for n in only:
-    t=N.index(n); big=t>=17; mid=t in(2,7,12); sz=(110,100,46,86) if big else (72,72,30,60) if mid else (56,52,24,43); px=3.5 if big else 4 if mid else 4.5
+    t=N.index(n); big=t>=17; mid=t in(2,7,12); sz=(170,150,72,128) if n=='bigbad' else (110,100,46,86) if big else (72,72,30,60) if mid else (56,52,24,43); px=3.4 if n=='bigbad' else 3.5 if big else 4 if mid else 4.5
     F=[]
     for f in range(6):
         raw=f'/tmp/z_{n}.raw'

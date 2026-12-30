@@ -878,7 +878,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 5.1 (IDLE)</span><span>BUILD: DEC 29 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 5.1.1 (IDLE)</span><span>BUILD: DEC 30 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -2904,7 +2904,7 @@ const Store = {
     S = d;
     d.coins = Math.max(0, num(d.coins, 0)); d.wave = Math.max(1, Math.floor(num(d.wave, 1)));
     setLayout(stageOf(d.wave));
-    d.rv = num(d.rv, 1) >= 2 ? 2 : 1;
+    d.rv = num(d.rv, 1) >= 2 || Math.max(num(d.wave, 1), num(d.runBest, 1)) <= AID.from ? 2 : 1;      // up to AID.from both sets of rules are the same, so a young tour simply moves over
     if (d.end){ const E = d.end; if (typeof E !== 'object' || Array.isArray(E)) d.end = null; else for (const k in E) E[k] = Math.max(0, num(E[k], 0)); }
     d.plan = d.plan === d.wave ? d.plan : null;
     d.rush = !!d.rush;
@@ -4015,6 +4015,7 @@ function startWave(w, quiet, rush){
   const th = themeFor(w);
   if (th !== G.theme || staticLayout !== LAYOUT){ const was = G.theme; setTheme(th); if (!quiet && th !== was) UI.banner(zoneName(w).toUpperCase(), TRAITS[th].name + ' · ' + traitTxt(th), 4200); }
   else if (lastWave(w) && !quiet){ UI.banner('WAVE 500', 'This is where the road ends', 3600); SFX.play('horn'); }
+  else if (G.bossWave && !quiet && !newRules() && w >= HELL.to){ UI.banner('NOT HIM', 'This tour began under the old rules. Evacuate, and the Big Bad waits on wave 500', 5200); SFX.play('horn'); }
   else if (G.bossWave && !quiet){ UI.banner('BOSS WAVE', ZT[bossFor(w)].name + ' · wave ' + w); SFX.play('horn'); }
 }
 /* ---------- planning phase between stages ----------

@@ -230,7 +230,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
 .strike.yard{ left: auto; right: calc(10*var(--u)); bottom: calc(160*var(--u)); }
 .strike.yard .ico{ opacity: 1; }
 #app.road5 .strike.build{ right: auto; left: calc(138*var(--u)); }
-#app.road5 .strike.yard{ right: auto; left: calc(74*var(--u)); }
+#app.road5 .strike.yard{ right: auto; left: calc(10*var(--u)); bottom: calc(224*var(--u)); }      /* on top of TRAIN: beside it, it covered good ground at the road */
 .strike.dot::after{ content: ''; position: absolute; top: calc(4*var(--u)); right: calc(4*var(--u)); width: calc(7*var(--u)); height: calc(7*var(--u));
   background: var(--amber-hi); box-shadow: 0 0 calc(6*var(--u)) rgba(255,244,163,.8); }
 .strike.train .ico{ opacity: 1; }
@@ -878,7 +878,7 @@ button:focus-visible, .row.tap:focus-visible{ outline: calc(1.5*var(--u)) dotted
       <li><button class="won-item" data-key="s" id="miRec"><span><u>S</u>ervice record</span></button></li>
       <li><button class="won-item" data-key="q" id="miQuit"><span><u>Q</u>uit</span></button></li>
     </ul>
-    <footer class="won-foot"><span>VERSION 5.1.1 (IDLE)</span><span>BUILD: DEC 30 2026</span></footer>
+    <footer class="won-foot"><span>VERSION 5.1.2 (IDLE)</span><span>BUILD: DEC 30 2026</span></footer>
   </section>
 
   <section class="won won-page" id="pgCfg" aria-labelledby="pgCfgH">
@@ -9132,7 +9132,7 @@ Object.assign(UI, {
     app.classList.toggle('sliding', k > 0 && k < 1);
     if ((was > 0) !== (x > 0)) app.classList.toggle('based', x > 0);
     for (const id of ['strikeBtn', 'rallyBtn', 'trainBtn', 'buildBtn']){ const s = $(id).style; s.opacity = k ? front : ''; s.transform = k ? `translate3d(${(k * 120 * u).toFixed(1)}px,0,0)` : ''; s.pointerEvents = front < .5 ? 'none' : ''; }
-    $('yardBtn').style.transform = k && LAYOUT === 5 ? `translate3d(${(k * 258 * u).toFixed(1)}px,0,0)` : '';      // in the base it stands on the right, as always
+    $('yardBtn').style.transform = k && LAYOUT === 5 ? `translate3d(${(k * 322 * u).toFixed(1)}px,${(k * 64 * u).toFixed(1)}px,0)` : '';      // in the base it stands on the right, as always
     const h = $('hud2').style; h.opacity = k ? front : ''; h.pointerEvents = front < .5 ? 'none' : '';
     const y = $('ydHud').style; y.opacity = base; y.visibility = base > 0 ? 'visible' : 'hidden'; y.transform = `translate3d(${(-(1 - k) * 46 * u).toFixed(1)}px,0,0)`;
     const t = $('ydTags').style; t.opacity = base; t.visibility = base > 0 ? 'visible' : 'hidden'; t.transform = `translate3d(${((x - PAN) * u).toFixed(1)}px,0,0)`;
